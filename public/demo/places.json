@@ -1,0 +1,272 @@
+[
+ {
+  "lat": 41.8894,
+  "lon": 12.4698,
+  "text": {
+   "en": {
+    "name": "Trastevere, Rome",
+    "country": "Italy",
+    "highlights": [
+     {
+      "title": "Trastevere",
+      "text": "Trastevere is a historic district of Rome on the west bank of the Tiber. Its name comes from the Latin for “beyond the Tiber”.",
+      "url": "https://en.wikipedia.org/wiki/Trastevere"
+     },
+     {
+      "title": "Santa Maria in Trastevere",
+      "text": "One of the oldest churches in Rome, known for its medieval mosaics. A fountain stands in the square in front of it.",
+      "url": "https://en.wikipedia.org/wiki/Santa_Maria_in_Trastevere"
+     }
+    ]
+   },
+   "de": {
+    "name": "Trastevere, Rom",
+    "country": "Italien",
+    "highlights": [
+     {
+      "title": "Trastevere",
+      "text": "Trastevere ist ein historischer Stadtteil Roms am Westufer des Tibers. Der Name bedeutet „jenseits des Tibers“.",
+      "url": "https://de.wikipedia.org/wiki/Trastevere"
+     },
+     {
+      "title": "Santa Maria in Trastevere",
+      "text": "Eine der ältesten Kirchen Roms, bekannt für ihre mittelalterlichen Mosaike. Auf dem Platz davor steht ein Brunnen.",
+      "url": "https://de.wikipedia.org/wiki/Santa_Maria_in_Trastevere"
+     }
+    ]
+   },
+   "hu": {
+    "name": "Trastevere, Róma",
+    "country": "Olaszország",
+    "highlights": [
+     {
+      "title": "Trastevere",
+      "text": "A Trastevere Róma történelmi városrésze a Tiberis nyugati partján. Neve annyit tesz: „a Tiberisen túl”.",
+      "url": "https://hu.wikipedia.org/wiki/Trastevere"
+     },
+     {
+      "title": "Santa Maria in Trastevere",
+      "text": "Róma egyik legrégebbi temploma, amely középkori mozaikjairól ismert. Előtte a téren szökőkút áll.",
+      "url": "https://hu.wikipedia.org/wiki/Santa_Maria_in_Trastevere"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "lat": 41.8905,
+  "lon": 12.4926,
+  "text": {
+   "en": {
+    "name": "Celio, Rome",
+    "country": "Italy",
+    "highlights": [
+     {
+      "title": "Colosseum",
+      "text": "The Colosseum is the largest ancient amphitheatre ever built. It was completed under the emperor Titus in AD 80.",
+      "url": "https://en.wikipedia.org/wiki/Colosseum"
+     },
+     {
+      "title": "Arch of Constantine",
+      "text": "This triumphal arch stands beside the Colosseum. It was dedicated in AD 315 to mark Constantine’s victory at the Milvian Bridge.",
+      "url": "https://en.wikipedia.org/wiki/Arch_of_Constantine"
+     }
+    ]
+   },
+   "de": {
+    "name": "Celio, Rom",
+    "country": "Italien",
+    "highlights": [
+     {
+      "title": "Kolosseum",
+      "text": "Das Kolosseum ist das größte je gebaute antike Amphitheater. Es wurde im Jahr 80 unter Kaiser Titus eingeweiht.",
+      "url": "https://de.wikipedia.org/wiki/Kolosseum"
+     },
+     {
+      "title": "Konstantinsbogen",
+      "text": "Der Triumphbogen steht direkt neben dem Kolosseum. Er wurde 315 geweiht und erinnert an Konstantins Sieg an der Milvischen Brücke.",
+      "url": "https://de.wikipedia.org/wiki/Konstantinsbogen"
+     }
+    ]
+   },
+   "hu": {
+    "name": "Celio, Róma",
+    "country": "Olaszország",
+    "highlights": [
+     {
+      "title": "Colosseum",
+      "text": "A Colosseum a valaha épült legnagyobb ókori amfiteátrum. Titus császár idején, 80-ban avatták fel.",
+      "url": "https://hu.wikipedia.org/wiki/Colosseum"
+     },
+     {
+      "title": "Constantinus diadalíve",
+      "text": "A diadalív közvetlenül a Colosseum mellett áll. 315-ben szentelték fel Constantinus Milvius hídi győzelmének emlékére.",
+      "url": "https://hu.wikipedia.org/wiki/Constantinus_diadal%C3%ADve"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "lat": 40.8322,
+  "lon": 14.2465,
+  "text": {
+   "en": {
+    "name": "San Ferdinando, Naples",
+    "country": "Italy",
+    "highlights": [
+     {
+      "title": "Naples",
+      "text": "Naples is the third-largest city in Italy and was founded by Greek settlers. Its historic centre is a UNESCO World Heritage Site.",
+      "url": "https://en.wikipedia.org/wiki/Naples"
+     },
+     {
+      "title": "Castel dell'Ovo",
+      "text": "The seafront castle stands on the former island of Megaride. Legend says the poet Virgil hid a magical egg in its foundations.",
+      "url": "https://en.wikipedia.org/wiki/Castel_dell'Ovo"
+     }
+    ]
+   },
+   "de": {
+    "name": "San Ferdinando, Neapel",
+    "country": "Italien",
+    "highlights": [
+     {
+      "title": "Neapel",
+      "text": "Neapel ist die drittgrößte Stadt Italiens und wurde von griechischen Siedlern gegründet. Die Altstadt gehört zum UNESCO-Welterbe.",
+      "url": "https://de.wikipedia.org/wiki/Neapel"
+     },
+     {
+      "title": "Castel dell'Ovo",
+      "text": "Die Burg am Meer steht auf der früheren Insel Megaride. Der Legende nach verbarg der Dichter Vergil in ihren Fundamenten ein magisches Ei.",
+      "url": "https://de.wikipedia.org/wiki/Castel_dell'Ovo"
+     }
+    ]
+   },
+   "hu": {
+    "name": "San Ferdinando, Nápoly",
+    "country": "Olaszország",
+    "highlights": [
+     {
+      "title": "Nápoly",
+      "text": "Nápoly Olaszország harmadik legnagyobb városa, amelyet görög telepesek alapítottak. Történelmi központja az UNESCO világörökség része.",
+      "url": "https://hu.wikipedia.org/wiki/N%C3%A1poly"
+     },
+     {
+      "title": "Castel dell’Ovo",
+      "text": "A tengerparti vár az egykori Megaride szigetén áll. A legenda szerint Vergilius egy varázstojást rejtett az alapjaiba.",
+      "url": "https://hu.wikipedia.org/wiki/Castel_dell%E2%80%99Ovo"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "lat": 40.75,
+  "lon": 14.4842,
+  "text": {
+   "en": {
+    "name": "Pompeii",
+    "country": "Italy",
+    "highlights": [
+     {
+      "title": "Pompeii",
+      "text": "Pompeii was a Roman city buried by the eruption of Vesuvius in AD 79. The ash preserved its streets, houses and wall paintings.",
+      "url": "https://en.wikipedia.org/wiki/Pompeii"
+     },
+     {
+      "title": "Mount Vesuvius",
+      "text": "Vesuvius is a volcano on the Gulf of Naples. It last erupted in 1944.",
+      "url": "https://en.wikipedia.org/wiki/Mount_Vesuvius"
+     }
+    ]
+   },
+   "de": {
+    "name": "Pompei",
+    "country": "Italien",
+    "highlights": [
+     {
+      "title": "Pompeji",
+      "text": "Pompeji war eine römische Stadt, die 79 n. Chr. beim Ausbruch des Vesuvs verschüttet wurde. Die Asche bewahrte Straßen, Häuser und Wandmalereien.",
+      "url": "https://de.wikipedia.org/wiki/Pompeji"
+     },
+     {
+      "title": "Vesuv",
+      "text": "Der Vesuv ist ein Vulkan am Golf von Neapel. Zuletzt brach er 1944 aus.",
+      "url": "https://de.wikipedia.org/wiki/Vesuv"
+     }
+    ]
+   },
+   "hu": {
+    "name": "Pompei",
+    "country": "Olaszország",
+    "highlights": [
+     {
+      "title": "Pompeii",
+      "text": "Pompeii római város volt, amelyet a Vezúv 79-es kitörése temetett be. A hamu megőrizte utcáit, házait és falfestményeit.",
+      "url": "https://hu.wikipedia.org/wiki/Pompeii"
+     },
+     {
+      "title": "Vezúv",
+      "text": "A Vezúv a Nápolyi-öböl partján álló vulkán. Legutóbb 1944-ben tört ki.",
+      "url": "https://hu.wikipedia.org/wiki/Vez%C3%BAv"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "lat": 40.6282,
+  "lon": 14.486,
+  "text": {
+   "en": {
+    "name": "Positano",
+    "country": "Italy",
+    "highlights": [
+     {
+      "title": "Positano",
+      "text": "Positano is a village on the Amalfi Coast whose houses climb steeply up from the sea. John Steinbeck made it famous with an essay in 1953.",
+      "url": "https://en.wikipedia.org/wiki/Positano"
+     },
+     {
+      "title": "Amalfi Coast",
+      "text": "The Amalfi Coast is a stretch of cliffs and terraced lemon groves south of Naples. It has been a UNESCO World Heritage Site since 1997.",
+      "url": "https://en.wikipedia.org/wiki/Amalfi_Coast"
+     }
+    ]
+   },
+   "de": {
+    "name": "Positano",
+    "country": "Italien",
+    "highlights": [
+     {
+      "title": "Positano",
+      "text": "Positano ist ein Ort an der Amalfiküste, dessen Häuser steil vom Meer aufsteigen. John Steinbeck machte ihn 1953 mit einem Essay berühmt.",
+      "url": "https://de.wikipedia.org/wiki/Positano"
+     },
+     {
+      "title": "Amalfiküste",
+      "text": "Die Amalfiküste ist ein Küstenabschnitt mit Klippen und Zitronenterrassen südlich von Neapel. Seit 1997 gehört sie zum UNESCO-Welterbe.",
+      "url": "https://de.wikipedia.org/wiki/Amalfik%C3%BCste"
+     }
+    ]
+   },
+   "hu": {
+    "name": "Positano",
+    "country": "Olaszország",
+    "highlights": [
+     {
+      "title": "Positano",
+      "text": "Positano az Amalfi-part egyik települése, házai meredeken kapaszkodnak fel a tengertől. John Steinbeck 1953-as esszéje tette híressé.",
+      "url": "https://hu.wikipedia.org/wiki/Positano"
+     },
+     {
+      "title": "Amalfi-part",
+      "text": "Az Amalfi-part sziklák és teraszos citromligetek szakasza Nápolytól délre. 1997 óta az UNESCO világörökség része.",
+      "url": "https://hu.wikipedia.org/wiki/Amalfi-part"
+     }
+    ]
+   }
+  }
+ }
+]
