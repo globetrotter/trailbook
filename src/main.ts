@@ -3,7 +3,7 @@ import "./app.css";
 import { deleteAlbum, dropMedia, getMedia, listAlbums, putMedia, saveAlbum } from "./db";
 import { type ExportOptions, type Quality, PRESETS, estimate, exportPage, fileName } from "./exporter";
 import { type Key, LANG_NAMES, dayRange, fileSize, moment, plural, translator } from "./i18n";
-import { lookUp, searchPlaces } from "./lookup";
+import { highlightsAt, placeAt, searchPlaces } from "./lookup";
 import { TripMap } from "./map";
 import { PARALLEL, type Read, readImage, readVideo } from "./media";
 import { buildStops, clock, distance, usualOffset } from "./stops";
@@ -221,36 +221,49 @@ function openAlbum(album: Album, files: File[] = []) {
     void lookAll();
   }
 
-  async function lookAll() {
+  async function lookAll(again = true) {
     looking?.abort();
     const run = (looking = new AbortController());
     const l = album.lang;
-    const todo = album.stops.filter((s) => !s.look[l] && !failed.has(s.id));
+    const todo = album.stops.filter((s) => !s.look[l]?.highlights && !failed.has(s.id));
     pending.clear();
     for (const s of todo) pending.add(s.id);
     for (const s of todo) view.updateStop(story(), s.id);
-    let misses = 0;
-    for (const s of todo) {
+    // Names and highlights come from different services. One failing must not hide the other,
+    // and after three failures in a row a service is left alone for now.
+    const misses = { name: 0, more: 0 };
+    const ask = async <R>(kind: keyof typeof misses, get: () => Promise<R>) => {
+      if (misses[kind] >= 3) return undefined;
       try {
-        // After three failures in a row the service is down: stop asking.
-        if (misses >= 3) throw new Error("down");
-        s.look[l] = await lookUp(s, l, run.signal);
-        misses = 0;
+        const r = await get();
+        misses[kind] = 0;
+        return r;
       } catch {
-        if (run.signal.aborted) return;
-        const known = album.demo ? await demoLook(s, l) : undefined;
-        if (known) s.look[l] = known;
-        else {
-          misses++;
-          failed.add(s.id);
-        }
+        misses[kind]++;
+        return undefined;
       }
+    };
+    for (const s of todo) {
+      const had = s.look[l];
+      const [place, more] = await Promise.all([had ?? ask("name", () => placeAt(s, l, run.signal)), ask("more", () => highlightsAt(s, l, run.signal))]);
       if (run.signal.aborted) return;
+      const known = album.demo && (!place || !more) ? await demoLook(s, l) : undefined;
+      if (run.signal.aborted) return;
+      const name = place ?? known;
+      if (name) s.look[l] = { name: name.name, country: name.country, highlights: more ?? known?.highlights, lat: s.lat, lon: s.lon };
+      if (!s.look[l]?.highlights) failed.add(s.id);
       pending.delete(s.id);
       view.updateStop(story(), s.id);
       map.show(pins(), false);
       save();
     }
+    // Busy services usually recover within a minute, so try the gaps once more unasked.
+    if (failed.size && again)
+      setTimeout(() => {
+        if (run.signal.aborted) return;
+        failed.clear();
+        void lookAll(false);
+      }, 50_000);
   }
 
   // ----- Import -----

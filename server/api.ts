@@ -91,18 +91,28 @@ async function read(res: Response) {
   return (await res.json()) as any;
 }
 
+/** Cities are too big for one name, so they get the district as well. Numbered administrative units say nothing. */
 export function placeName(address: Record<string, string> = {}, fallback = "") {
-  const part = address.neighbourhood ?? address.suburb ?? address.quarter ?? address.hamlet;
-  const town = address.city ?? address.town ?? address.village ?? address.municipality ?? address.county;
-  const name = part && town && part !== town ? `${part}, ${town}` : (town ?? part ?? address.state ?? fallback);
-  return { name, country: address.country ?? "" };
+  const country = address.country ?? "";
+  if (address.city) {
+    const part = [address.quarter, address.suburb, address.neighbourhood].find((x) => x && !/\d|\bmunicip/i.test(x));
+    return { name: part && part !== address.city ? `${part}, ${address.city}` : address.city, country };
+  }
+  return { name: address.town ?? address.village ?? address.municipality ?? address.county ?? address.state ?? fallback, country };
 }
 
 async function reverse(p: { lat: number; lon: number }, lang: Lang, env: ApiEnv, geoFetch: Fetcher) {
-  const q = new URLSearchParams({ format: "jsonv2", lat: String(p.lat), lon: String(p.lon), zoom: "14", addressdetails: "1", "accept-language": lang });
-  const d = await read(await geoFetch(`${nominatim(env)}/reverse?${q}`, { headers: headers(env, lang) }));
+  const ask = async (zoom: string) => {
+    const q = new URLSearchParams({ format: "jsonv2", lat: String(p.lat), lon: String(p.lon), zoom, addressdetails: "1", "accept-language": lang });
+    return read(await geoFetch(`${nominatim(env)}/reverse?${q}`, { headers: headers(env, lang) }));
+  };
+  const near = await ask("16");
   // Open sea and similar spots have no address: that is an answer, not a failure.
-  return d.error ? { name: "", country: "" } : placeName(d.address, d.name);
+  if (near.error) return { name: "", country: "" };
+  if (near.address?.city) return placeName(near.address);
+  // Outside cities the closest name is often a farm or hamlet nobody knows, so ask for the municipality.
+  const wide = await ask("10");
+  return wide.error ? placeName(near.address, near.name) : placeName(wide.address, wide.name);
 }
 
 async function search(q: string, lang: Lang, env: ApiEnv, geoFetch: Fetcher) {
@@ -124,7 +134,7 @@ async function highlights(p: { lat: number; lon: number }, lang: Lang, env: ApiE
   const near = { generator: "geosearch", ggscoord: `${p.lat}|${p.lon}`, ggsradius: "3000", ggslimit: "20" };
   const own = await wiki(env, lang, { ...near, prop: "extracts|info|pageviews|coordinates", colimit: "20", codistancefrompoint: `${p.lat}|${p.lon}`, ...EXTRACT });
   let found = rank(own.query?.pages ?? []);
-  if (found.length < 2 && lang !== "en") {
+  if (found.length < 2 && lang !== "en") try {
     // Many German and Hungarian articles carry no coordinates. English ones usually do and link to them.
     const en = await wiki(env, "en", { ...near, prop: "langlinks", lllang: lang, lllimit: "20" });
     const titles = ((en.query?.pages ?? []) as any[]).flatMap((x) => (x.langlinks ?? []).map((l: any) => l.title as string));
@@ -133,6 +143,8 @@ async function highlights(p: { lat: number; lon: number }, lang: Lang, env: ApiE
       const seen = new Set(found.map((h) => h.title));
       found = [...found, ...rank(more.query?.pages ?? []).filter((h) => !seen.has(h.title))];
     }
+  } catch (e) {
+    if (!found.length) throw e;
   }
   return found.slice(0, 2);
 }

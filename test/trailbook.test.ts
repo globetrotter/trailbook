@@ -105,7 +105,13 @@ describe("lookups", () => {
     const r = await call("/api/reverse?lat=41.9&lon=12.5&lang=hu", async (u: string) => ((asked = u), Response.json({ address: { suburb: "Trastevere", city: "Róma", country: "Olaszország" } })));
     expect(asked).toContain("accept-language=hu");
     expect(await r.json()).toEqual({ name: "Trastevere, Róma", country: "Olaszország" });
-    expect(placeName({ village: "Positano", country: "Italy" }).name).toBe("Positano");
+    expect(placeName({ quarter: "Trastevere", suburb: "Municipio Roma I", city: "Rome" }).name).toBe("Trastevere, Rome");
+    expect(placeName({ suburb: "Municipalità 1", city: "Naples" }).name).toBe("Naples");
+  });
+  it("names a small place by its municipality, not the nearest farm", async () => {
+    const r = await call("/api/reverse?lat=40.75&lon=14.48&lang=en", async (u: string) =>
+      Response.json({ address: u.includes("zoom=16") ? { hamlet: "Masseria Curato", town: "Pompei", country: "Italy" } : { town: "Pompei", country: "Italy" } }));
+    expect(await r.json()).toEqual({ name: "Pompei", country: "Italy" });
   });
   it("fills missing Hungarian highlights through English links, never with English text", async () => {
     vi.stubGlobal("fetch", async (u: string) => {

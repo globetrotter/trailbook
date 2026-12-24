@@ -27,7 +27,8 @@ export interface Photo extends Meta {
   /** Bytes of the stored clip; absent when only a poster was kept. */
   clip?: number;
 }
-export interface Look { name: string; country: string; highlights: Highlight[]; lat: number; lon: number }
+/** Missing `highlights` means Wikipedia has not answered yet; an empty list means it knows nothing nearby. */
+export interface Look { name: string; country: string; highlights?: Highlight[]; lat: number; lon: number }
 export interface Stop {
   id: string;
   photoIds: string[];

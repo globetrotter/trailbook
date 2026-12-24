@@ -64,7 +64,7 @@ function base64(blob: Blob): Promise<string> {
 async function backdrop(story: Story): Promise<Backdrop | undefined> {
   if (!story.stops.length) return undefined;
   const box = document.createElement("div");
-  box.style.cssText = "position:fixed;left:-3000px;top:0;width:1200px;height:900px";
+  box.style.cssText = "position:fixed;left:-3000px;top:0;width:1200px;height:1500px";
   document.body.append(box);
   let map: GlMap | undefined;
   try {
