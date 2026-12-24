@@ -99,7 +99,8 @@ export class TripMap {
         alt: `${this.opts.t("stop", { n: i + 1 })} ${p.name}`,
         riseOnHover: true,
       })
-        .on("click", () => this.opts.onStop(p.id))
+        // While placing photos, tapping a stop puts them there.
+        .on("click", () => (this.picking ? this.opts.onPick?.({ lat: p.lat, lon: p.lon }) : this.opts.onStop(p.id)))
         .addTo(this.route);
     });
     if (refit) this.fit(line);
