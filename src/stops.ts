@@ -90,6 +90,8 @@ export function buildStops(photos: Photo[], radius: number, old: Stop[] = []): S
       // Looked-up facts belong to a spot; drop them when the stop has moved away from it.
       look: Object.fromEntries(Object.entries(s?.look ?? {}).filter(([, l]) => distance(l, g) < 600)),
       edited: s?.edited ?? {},
+      quiz: s?.quiz,
+      quizTurn: s?.quizTurn,
     };
   });
 }

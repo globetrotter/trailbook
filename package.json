@@ -1,6 +1,6 @@
 {
   "name": "trailbook",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turn a trip’s photos into a mapped story you can export as one HTML file",
   "scripts": {
     "dev": "npm run build:viewer && vite",
@@ -12,8 +12,8 @@
     "demo-files": "node scripts/make-demo.mjs"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "globetrotter",
+  "license": "MIT",
   "dependencies": {
     "@fontsource-variable/nunito-sans": "^5.3.1",
     "@fontsource/yeseva-one": "^5.3.1",
@@ -32,5 +32,13 @@
     "vitest": "^5.1.2"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "homepage": "https://github.com/globetrotter/trailbook",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/globetrotter/trailbook.git"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
 }

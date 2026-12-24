@@ -13,8 +13,11 @@ export class TripMap {
   readonly map: L.Map;
   private route = L.layerGroup();
   private base?: L.Layer;
+  private still?: L.ImageOverlay;
   private pins: Pin[] = [];
   private picking = false;
+  private marks = new Map<string, { at: L.LatLng; marker: L.Marker; pin: HTMLElement }>();
+  private current?: string;
   private online?: Promise<boolean>;
 
   constructor(
@@ -33,7 +36,7 @@ export class TripMap {
       const p = e.latlng.wrap();
       if (this.picking) this.opts.onPick?.({ lat: p.lat, lon: p.lng });
     });
-    if (opts.backdrop) L.imageOverlay(opts.backdrop.src, opts.backdrop.bounds, { zIndex: 0 }).addTo(this.map);
+    if (opts.backdrop) this.still = L.imageOverlay(opts.backdrop.src, opts.backdrop.bounds, { pane: "tilePane" }).addTo(this.map);
     new ResizeObserver(() => this.map.invalidateSize()).observe(box);
     void this.drawBase();
   }
@@ -49,6 +52,8 @@ export class TripMap {
         layer.addTo(this.map);
         this.base?.remove();
         this.base = layer;
+        // The stored picture only bridges the time until the live map has drawn itself.
+        layer.getMaplibreMap().once("idle", () => this.still?.remove());
         return;
       } catch {
         // No WebGL: the route still draws on the plain ground.
@@ -76,6 +81,7 @@ export class TripMap {
   show(pins: Pin[], refit: boolean) {
     this.pins = pins;
     this.route.clearLayers();
+    this.marks.clear();
     // Take the short way across the date line instead of crossing the whole map.
     let shift = 0;
     const line = pins.map((p, i) => {
@@ -93,7 +99,7 @@ export class TripMap {
       const pin = document.createElement("span");
       pin.className = `pin ${c}`;
       pin.textContent = String(i + 1);
-      L.marker(line[i], {
+      const marker = L.marker(line[i], {
         icon: L.divIcon({ html: pin, className: "", iconSize: [36, 36], iconAnchor: [18, 18] }),
         title: p.name,
         alt: `${this.opts.t("stop", { n: i + 1 })} ${p.name}`,
@@ -102,7 +108,9 @@ export class TripMap {
         // While placing photos, tapping a stop puts them there.
         .on("click", () => (this.picking ? this.opts.onPick?.({ lat: p.lat, lon: p.lon }) : this.opts.onStop(p.id)))
         .addTo(this.route);
+      this.marks.set(p.id, { at: line[i], marker, pin });
     });
+    this.paint();
     if (refit) this.fit(line);
   }
 
@@ -111,7 +119,19 @@ export class TripMap {
     if (!all.length) return;
     this.map.fitBounds(L.latLngBounds(all), { padding: [44, 44], maxZoom: 14, animate: false });
   }
-  look(p: { lat: number; lon: number }) {
-    this.map.setView([p.lat, p.lon], Math.max(this.map.getZoom(), 13));
+  /** Shows which stop is being read; without one, the whole route. */
+  follow(id?: string) {
+    this.current = id;
+    this.paint();
+    if (this.picking) return;
+    const m = id && this.marks.get(id);
+    if (!m) this.fit();
+    else if (!this.map.getBounds().pad(-0.12).contains(m.at)) this.map.panTo(m.at, { animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
+  }
+  private paint() {
+    for (const [id, m] of this.marks) {
+      m.pin.classList.toggle("now", id === this.current);
+      m.marker.setZIndexOffset(id === this.current ? 1000 : 0);
+    }
   }
 }

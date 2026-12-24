@@ -6,6 +6,7 @@ import { type Key, LANG_NAMES, dayRange, fileSize, moment, plural, translator } 
 import { highlightsAt, placeAt, searchPlaces } from "./lookup";
 import { TripMap } from "./map";
 import { PARALLEL, type Read, readImage, readVideo } from "./media";
+import { type QuizSource, makeQuiz } from "./quiz";
 import { buildStops, clock, distance, usualOffset } from "./stops";
 import { StoryView, h } from "./story";
 import { uid } from "./uid";
@@ -119,6 +120,15 @@ function toStory(a: Album, pending: Set<string>, failed: Set<string>): Story {
   const off = usualOffset(a.photos);
   const byId = new Map(a.photos.map((p) => [p.id, p]));
   const tt = translator(a.lang);
+  const facts: QuizSource[] = a.stops.map((s, i) => ({
+    id: s.id,
+    name: s.name ?? (s.look[a.lang]?.name || tt("stop", { n: i + 1 })),
+    lat: s.lat,
+    lon: s.lon,
+    highlights: s.edited[a.lang] ?? s.look[a.lang]?.highlights ?? [],
+    own: s.quiz,
+    turn: s.quizTurn,
+  }));
   return {
     title: a.title || tt("untitled"),
     lang: a.lang,
@@ -127,7 +137,7 @@ function toStory(a: Album, pending: Set<string>, failed: Set<string>): Story {
       const look = s.look[a.lang];
       return {
         id: s.id,
-        name: s.name ?? (look?.name || tt("stop", { n: i + 1 })),
+        name: facts[i].name,
         country: look?.country ?? "",
         dates: dayRange(s.from, s.to, a.lang),
         note: s.note,
@@ -136,6 +146,8 @@ function toStory(a: Album, pending: Set<string>, failed: Set<string>): Story {
         highlights: structuredClone(s.edited[a.lang] ?? look?.highlights ?? []),
         pending: pending.has(s.id),
         failed: failed.has(s.id),
+        quiz: makeQuiz(facts, i, a.lang),
+        own: s.quiz,
         photos: s.photoIds.map((id) => {
           const p = byId.get(id)!;
           return { id, kind: p.kind, w: p.w, h: p.h, when: moment(clock(p, off), a.lang), clip: !!p.clip };
@@ -163,6 +175,7 @@ function openAlbum(album: Album, files: File[] = []) {
   const view: StoryView = new StoryView(story(), {
     media,
     mapSlot: mapWrap,
+    onReach: (id) => map.follow(id),
     edits: {
       title: (v) => ((album.title = v), save()),
       name: (id, v) => {
@@ -173,6 +186,17 @@ function openAlbum(album: Album, files: File[] = []) {
       },
       note: (id, v) => ((stopOf(id).note = v), save()),
       highlights: (id, v) => ((stopOf(id).edited[album.lang] = structuredClone(v)), save()),
+      quiz: (id, v) => {
+        stopOf(id).quiz = v;
+        view.updateStop(story(), id, true);
+        save();
+      },
+      otherQuiz: (id) => {
+        const s = stopOf(id);
+        s.quizTurn = (s.quizTurn ?? 0) + 1;
+        view.updateStop(story(), id, true);
+        save();
+      },
       retry: (id) => (failed.delete(id), void lookAll()),
       removePhoto: (id) => {
         album.photos = album.photos.filter((p) => p.id !== id);
@@ -257,6 +281,7 @@ function openAlbum(album: Album, files: File[] = []) {
       map.show(pins(), false);
       save();
     }
+    if (todo.length) for (const s of album.stops) view.updateStop(story(), s.id);
     // Busy services usually recover within a minute, so try the gaps once more unasked.
     if (failed.size && again)
       setTimeout(() => {
@@ -444,7 +469,9 @@ function openAlbum(album: Album, files: File[] = []) {
   const bar = h("div", { class: "bar" });
   const empty = h("p", { class: "empty" });
   const settings = h("section", { class: "settings" });
+  const whole = h("button", { type: "button", class: "map-all", onclick: (e: Event) => (e.stopPropagation(), map.fit()) });
   function drawChrome() {
+    whole.textContent = t("showAll");
     document.title = `${album.title || t("untitled")} · Trailbook`;
     mapEl.setAttribute("aria-label", t("map"));
     exportButton.replaceChildren(t("export"), size);
@@ -491,7 +518,7 @@ function openAlbum(album: Album, files: File[] = []) {
   drawChrome();
   mapWrap.append(tray);
   app.replaceChildren(bar, notice, h("main", { class: "album" }, view.el, empty, settings));
-  mapEl.append(h("button", { type: "button", class: "map-all", onclick: () => map.fit() }, t("showAll")));
+  mapEl.append(whole);
   scrollTo(0, 0);
   onFiles = (f) => void take(f);
   leave = () => {
@@ -500,6 +527,7 @@ function openAlbum(album: Album, files: File[] = []) {
     if (importing) importing.stop = true;
     flush();
     removeEventListener("pagehide", flush);
+    view.destroy();
     map.map.remove();
   };
   drawTray();

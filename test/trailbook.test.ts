@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleApi, makeGate, placeName, rank } from "../server/api";
 import { words } from "../src/i18n";
 import { goodPlace, imageMeta, isHeif, moovMeta, parseOffset, videoMeta } from "../src/meta";
+import { type QuizSource, makeQuiz } from "../src/quiz";
 import { buildStops, clock, instant } from "../src/stops";
 import type { Photo } from "../src/types";
 
@@ -141,6 +142,56 @@ describe("lookups", () => {
   });
   it("can be switched off", async () => {
     expect((await handleApi(new Request("http://x/api/search?q=a&lang=en"), { LOOKUPS: "off" })).status).toBe(503);
+  });
+});
+
+describe("quiz", () => {
+  const places = JSON.parse(readFileSync("public/demo/places.json", "utf8")) as any[];
+  const trip = (l: "en" | "de" | "hu"): QuizSource[] => places.map((p, i) => ({ id: `s${i}`, lat: p.lat, lon: p.lon, name: p.text[l].name, highlights: p.text[l].highlights }));
+  it.each(["en", "de", "hu"] as const)("asks a fair question at every demo stop in %s", (l) => {
+    const all = trip(l);
+    for (let turn = 0; turn < 6; turn++)
+      all.forEach((s, i) => {
+        const q = makeQuiz(all.map((x) => ({ ...x, turn })), i, l)!;
+        expect(q.options).toHaveLength(3);
+        expect(new Set(q.options).size).toBe(3);
+        const right = q.options[q.answer];
+        expect(right).toBeTruthy();
+        // The question must not give its own answer away.
+        expect(q.quote ?? "", `${s.name}: ${q.quote}`).not.toContain(right);
+        expect(q).toEqual(makeQuiz(all.map((x) => ({ ...x, turn })), i, l));
+      });
+  });
+  it("hides Hungarian word endings of the answer", () => {
+    const base = { lat: 1, lon: 1, name: "x" };
+    const h = (title: string, text: string) => ({ title, text, url: "" });
+    const q = makeQuiz([{ ...base, id: "a", highlights: [h("Nápoly", "Kikötőváros a tengerparton. A Nápolyi-öböl partján, Nápolyban sok a látnivaló.")] }, { ...base, id: "b", highlights: [h("Bécs", ""), h("Róma", "")] }], 0, "hu")!;
+    expect(q.quote).not.toMatch(/nápoly/i);
+  });
+  it("never offers a name that is almost the answer", () => {
+    const h = (title: string) => ({ title, text: `${title} is an ancient Roman town that was buried by ash.`, url: "" });
+    const q = makeQuiz([{ id: "a", lat: 1, lon: 1, name: "a", highlights: [h("Pompeii"), h("Pompei"), h("Herculaneum"), h("Capri"), h("Stabiae")] }], 0, "en")!;
+    expect(q.options).toContain("Pompeii");
+    expect(q.options).not.toContain("Pompei");
+  });
+  it("falls back to the distance, and stays silent without facts", () => {
+    const bare = (id: string, lat: number): QuizSource => ({ id, lat, lon: 8, name: id, highlights: [] });
+    const q = makeQuiz([bare("Bern", 47), bare("Basel", 47.6)], 1, "de")!;
+    expect(q.ask).toContain("Bern");
+    expect(q.options[q.answer]).toBe("67 km");
+    expect(makeQuiz([bare("Bern", 47)], 0, "de")).toBeUndefined();
+  });
+  it("uses the person's own question, and none when switched off", () => {
+    const s: QuizSource = { id: "a", lat: 1, lon: 1, name: "a", highlights: [], own: { ask: "Who fell in?", right: "Dad", wrong: ["Mum", "", "dad"] } };
+    const q = makeQuiz([s], 0, "en")!;
+    expect(q.options.slice().sort()).toEqual(["Dad", "Mum"]);
+    expect(q.options[q.answer]).toBe("Dad");
+    expect(makeQuiz([{ ...trip("en")[0], own: "off" }], 0, "en")).toBeUndefined();
+  });
+  it("stays with its stop when photos are added", () => {
+    const one = buildStops([photo("a", 47, 8, 1)], 400);
+    one[0].quiz = "off";
+    expect(buildStops([photo("a", 47, 8, 1), photo("b", 47, 8, 2)], 400, one)[0].quiz).toBe("off");
   });
 });
 

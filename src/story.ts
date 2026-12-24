@@ -1,5 +1,5 @@
 import { type T, plural, translator } from "./i18n";
-import type { Highlight, MediaSize, Story, StoryPhoto, StoryStop } from "./types";
+import type { Highlight, MediaSize, OwnQuiz, Quiz, Story, StoryPhoto, StoryStop } from "./types";
 
 const COLOURS = ["tomato", "saffron", "jade", "magenta"];
 export const stopColour = (i: number) => COLOURS[i % COLOURS.length];
@@ -13,8 +13,10 @@ export interface Edits {
   retry(id: string): void;
   removePhoto(id: string): void;
   movePhoto(id: string): void;
+  quiz(id: string, v: OwnQuiz | undefined): void;
+  otherQuiz(id: string): void;
 }
-export interface StoryOptions { media(id: string, size: MediaSize): Promise<string>; edits?: Edits; mapSlot?: HTMLElement }
+export interface StoryOptions { media(id: string, size: MediaSize): Promise<string>; edits?: Edits; mapSlot?: HTMLElement; /** Called as the reader moves from stop to stop; undefined above the first one. */ onReach?(id: string | undefined): void }
 
 type Child = Node | string | false | undefined | null;
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, any> = {}, ...kids: Child[]): HTMLElementTagNameMap[K] {
@@ -35,6 +37,14 @@ export class StoryView {
   private open = new Set<string>();
   private sections = new Map<string, HTMLElement>();
   private seen: IntersectionObserver;
+  private nav = h("nav", { class: "stopbar" });
+  private body = h("div", { class: "body" });
+  private score = h("div", { class: "score", role: "status" });
+  private at?: string;
+  /** Answers given on this visit, by stop, with the question they belong to. */
+  private given = new Map<string, { ask: string; pick: number }>();
+  private writing?: string;
+  private frame = 0;
 
   constructor(private story: Story, private opts: StoryOptions) {
     this.t = translator(story.lang);
@@ -50,6 +60,12 @@ export class StoryView {
       { rootMargin: "900px" },
     );
     this.draw();
+    addEventListener("scroll", this.track, { passive: true });
+    addEventListener("resize", this.track);
+  }
+  destroy() {
+    removeEventListener("scroll", this.track);
+    removeEventListener("resize", this.track);
   }
 
   private picture(p: StoryPhoto, size: MediaSize, alt: string) {
@@ -80,11 +96,12 @@ export class StoryView {
     this.draw();
   }
   /** Redraws one stop, unless the person is typing in it. */
-  updateStop(story: Story, id: string) {
+  updateStop(story: Story, id: string, force = false) {
     this.story = story;
     const i = story.stops.findIndex((s) => s.id === id);
     const old = this.sections.get(id);
     if (i < 0 || !old) return;
+    if (!force && this.writing === id) return;
     if (old.contains(document.activeElement) && document.activeElement instanceof HTMLTextAreaElement) {
       old.addEventListener("focusout", () => setTimeout(() => this.updateStop(this.story, id)), { once: true });
       return;
@@ -92,9 +109,64 @@ export class StoryView {
     const fresh = this.stop(story.stops[i], i);
     this.sections.set(id, fresh);
     old.replaceWith(fresh);
+    this.drawNav();
+    this.drawScore();
   }
   go(id: string) {
-    this.sections.get(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    this.scroll(this.sections.get(id));
+  }
+  /** Back to where the whole route is in view. */
+  home() {
+    this.scroll(this.body);
+  }
+  private scroll(el?: HTMLElement) {
+    el?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  /** Marks the stop being read in the bar and on the map. */
+  private track = () => {
+    cancelAnimationFrame(this.frame);
+    this.frame = requestAnimationFrame(() => {
+      if (!this.el.isConnected) return;
+      const top = this.nav.getBoundingClientRect().bottom;
+      const line = top + innerHeight * 0.25;
+      let now: string | undefined;
+      // At the start of the story, the whole route is the subject, even with stop 1 in view beside the map.
+      if (this.body.getBoundingClientRect().top < top - 8) for (const [id, el] of this.sections) if (el.getBoundingClientRect().top <= line) now = id;
+      if (now === this.at) return;
+      this.at = now;
+      this.mark();
+      this.opts.onReach?.(now);
+    });
+  };
+  private mark() {
+    const strip = this.nav.querySelector<HTMLElement>(".stopbar-strip");
+    if (!strip) return;
+    for (const b of strip.querySelectorAll<HTMLElement>("button")) {
+      const on = b.dataset.id === this.at;
+      b.toggleAttribute("aria-current", on);
+      if (on) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2 });
+    }
+    if (!this.at) strip.scrollTo({ left: 0 });
+    this.nav.querySelector(".stopbar-map")!.toggleAttribute("aria-current", !this.at);
+  }
+  private drawNav() {
+    const { t, story } = this;
+    this.nav.hidden = !story.stops.length;
+    this.nav.setAttribute("aria-label", t("stopsNav"));
+    this.nav.replaceChildren(
+      h("button", { type: "button", class: "stopbar-map", onclick: () => this.leave() }, t("overview")),
+      h(
+        "div",
+        { class: "stopbar-strip" },
+        ...story.stops.map((s, i) => h("button", { type: "button", class: stopColour(i), "data-id": s.id, onclick: () => this.go(s.id) }, h("b", {}, this.solved(s) ? "✓" : String(i + 1)), h("span", {}, s.name))),
+      ),
+    );
+    this.mark();
+  }
+  private leave() {
+    this.home();
+    this.opts.onReach?.(undefined);
   }
 
   private draw() {
@@ -106,6 +178,21 @@ export class StoryView {
     const picks = [0, 0.4, 0.8].map((k) => cover[Math.floor(k * cover.length)]).filter((p, i, a) => p && a.indexOf(p) === i);
     const facts = [story.dates, plural(t, "stops1", "stopsN", story.stops.length), plural(t, "photos1", "photosN", all.length)].filter(Boolean);
     this.el.lang = story.lang;
+    this.body.replaceChildren(
+      this.opts.mapSlot ?? "",
+      h(
+        "div",
+        { class: "stops" },
+        ...story.stops.map((s, i) => {
+          const el = this.stop(s, i);
+          this.sections.set(s.id, el);
+          return el;
+        }),
+        this.score,
+      ),
+    );
+    this.drawNav();
+    this.drawScore();
     this.el.replaceChildren(
       h(
         "header",
@@ -113,21 +200,10 @@ export class StoryView {
         h("div", { class: "cover-text" }, this.text("h1", "title", story.title, t("titleLabel"), this.opts.edits?.title), h("p", { class: "facts" }, facts.join(" · "))),
         h("div", { class: "cover-photos" }, ...picks.map((p) => this.picture(p, "l", ""))),
       ),
-      h(
-        "div",
-        { class: "body" },
-        this.opts.mapSlot ?? "",
-        h(
-          "div",
-          { class: "stops" },
-          ...story.stops.map((s, i) => {
-            const el = this.stop(s, i);
-            this.sections.set(s.id, el);
-            return el;
-          }),
-        ),
-      ),
+      this.nav,
+      this.body,
     );
+    this.track();
   }
 
   private stop(s: StoryStop, i: number) {
@@ -155,9 +231,127 @@ export class StoryView {
       ),
       shown.length < s.photos.length &&
         h("button", { type: "button", class: "more", onclick: () => (this.open.add(s.id), this.updateStop(this.story, s.id)) }, t("more", { n: s.photos.length })),
+      this.quiz(s),
       this.highlights(s),
+      this.foot(i),
     );
     return el;
+  }
+
+  private foot(i: number) {
+    const next = this.story.stops[i + 1];
+    return h(
+      "p",
+      { class: "stop-foot" },
+      h("button", { type: "button", onclick: () => this.leave() }, this.t("backToMap")),
+      next && h("button", { type: "button", onclick: () => this.go(next.id) }, this.t("nextStop", { name: next.name })),
+    );
+  }
+
+  private answer(s: StoryStop) {
+    const g = this.given.get(s.id);
+    return g && s.quiz && g.ask === s.quiz.ask + (s.quiz.quote ?? "") ? g.pick : undefined;
+  }
+  private solved = (s: StoryStop) => !!s.quiz && this.answer(s) === s.quiz.answer;
+
+  private drawScore() {
+    const { t } = this;
+    const all = this.story.stops.filter((s) => s.quiz);
+    const done = all.filter((s) => this.answer(s) !== undefined).length;
+    const vars = { n: all.filter(this.solved).length, total: all.length };
+    this.score.hidden = !done;
+    this.score.replaceChildren(
+      h("p", {}, t(done === all.length ? "scoreDone" : "score", vars)),
+      ...(done === all.length ? [h("button", { type: "button", onclick: () => (this.given.clear(), this.draw(), this.home()) }, t("again"))] : []),
+    );
+  }
+
+  private quiz(s: StoryStop): HTMLElement | null {
+    const { t } = this;
+    const e = this.opts.edits;
+    // Wrong answers come from the other stops, so wait until all of them are known.
+    if (this.story.stops.some((x) => x.pending)) return null;
+    const again = () => this.updateStop(this.story, s.id, true);
+    const link = (key: Parameters<T>[0], run: () => void) => h("button", { type: "button", class: "link", onclick: run }, t(key));
+    if (e && this.writing === s.id) return this.quizForm(s, e, again);
+    const write = () => ((this.writing = s.id), again());
+    const tools =
+      e &&
+      h(
+        "p",
+        { class: "quiz-tools" },
+        !s.own && s.quiz && link("quizOther", () => e.otherQuiz(s.id)),
+        link(s.own && s.own !== "off" ? "quizEdit" : "quizOwn", write),
+        s.own ? link("quizAuto", () => e.quiz(s.id, undefined)) : s.quiz && link("quizOff", () => e.quiz(s.id, "off")),
+      );
+    if (!s.quiz) return e ? h("div", { class: "quiz none" }, !s.own && h("p", {}, t("quizNone")), tools) : null;
+    const box = h("div", { class: "quiz" });
+    const q: Quiz = s.quiz;
+    const show = () => {
+      const pick = this.answer(s);
+      const open = pick === undefined;
+      box.replaceChildren(
+        h("h3", {}, t("quiz")),
+        h("p", { class: "quiz-ask" }, q.ask),
+        ...(q.quote ? [h("blockquote", {}, q.quote)] : []),
+        h(
+          "div",
+          { class: "quiz-options" },
+          ...q.options.map((o, k) =>
+            h(
+              "button",
+              {
+                type: "button",
+                class: open ? "" : k === q.answer ? "good" : k === pick ? "bad" : "rest",
+                "aria-disabled": !open && "true",
+                onclick: () => {
+                  if (this.answer(s) !== undefined) return;
+                  this.given.set(s.id, { ask: q.ask + (q.quote ?? ""), pick: k });
+                  show();
+                  box.querySelector<HTMLElement>(".quiz-result")?.focus({ preventScroll: true });
+                  this.drawNav();
+                  this.drawScore();
+                },
+              },
+              o,
+            ),
+          ),
+        ),
+        ...(open ? [] : [h("p", { class: "quiz-result", tabindex: "-1" }, h("strong", {}, pick === q.answer ? t("right") : t("wrong", { answer: q.options[q.answer] })), q.why ? ` ${q.why}` : "")]),
+        ...(tools ? [tools] : []),
+      );
+    };
+    show();
+    return box;
+  }
+
+  private quizForm(s: StoryStop, e: Edits, again: () => void) {
+    const { t } = this;
+    const own = s.own && s.own !== "off" ? s.own : undefined;
+    const field = (key: Parameters<T>[0], value: string) => {
+      const input = h("input", { type: "text", value, maxlength: 200 });
+      return { input, el: h("label", {}, t(key), input) };
+    };
+    const f = [field("quizAsk", own?.ask ?? ""), field("quizRight", own?.right ?? ""), field("quizWrong1", own?.wrong[0] ?? ""), field("quizWrong2", own?.wrong[1] ?? "")];
+    return h(
+      "form",
+      {
+        class: "quiz",
+        onsubmit: (ev: Event) => {
+          ev.preventDefault();
+          this.writing = undefined;
+          const [ask, right, w1, w2] = f.map((x) => x.input.value.trim());
+          // An unfinished question would leave the stop without a quiz, so it falls back to the automatic one.
+          if (ask && right && (w1 || w2)) e.quiz(s.id, { ask, right, wrong: [w1, w2].filter(Boolean) });
+          else if (own) e.quiz(s.id, undefined);
+          else again();
+        },
+      },
+      h("h3", {}, t("quiz")),
+      ...f.map((x) => x.el),
+      h("p", { class: "hint" }, t("quizHint")),
+      h("p", { class: "quiz-tools" }, h("button", { type: "submit", class: "quiz-done" }, t("done")), h("button", { type: "button", class: "link", onclick: () => ((this.writing = undefined), again()) }, t("cancel"))),
+    );
   }
 
   private highlights(s: StoryStop) {

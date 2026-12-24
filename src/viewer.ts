@@ -32,7 +32,8 @@ function media(id: string, size: string) {
 
 const t = translator(story.lang);
 const mapEl = h("div", { class: "map", role: "region", "aria-label": t("map") });
-const view = new StoryView(story, { media, mapSlot: h("div", { class: "map-wrap" }, mapEl) });
+let map: TripMap | undefined;
+const view = new StoryView(story, { media, mapSlot: h("div", { class: "map-wrap" }, mapEl), onReach: (id) => map?.follow(id) });
 document.getElementById("page")!.replaceChildren(view.el, h("footer", { class: "made" }, t("made")));
-const map = new TripMap(mapEl, { t, lang: story.lang, backdrop, onStop: (id) => view.go(id) });
+map = new TripMap(mapEl, { t, lang: story.lang, backdrop, onStop: (id) => view.go(id) });
 map.show(story.stops, true);

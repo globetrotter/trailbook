@@ -22,7 +22,7 @@ const answers = new Map<string, string>();
 
 createServer(async (req, res) => {
   const send = (status: number, type: string, body: string | Uint8Array) => {
-    res.writeHead(status, { "content-type": type, "content-security-policy": CSP, "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" });
+    res.writeHead(status, { "content-type": type, "content-security-policy": CSP, "cache-control": "no-cache", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" });
     res.end(body);
   };
   try {

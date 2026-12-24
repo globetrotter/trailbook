@@ -42,7 +42,12 @@ export interface Stop {
   look: Partial<Record<Lang, Look>>;
   /** Highlights the person has edited, kept per language. */
   edited: Partial<Record<Lang, Highlight[]>>;
+  quiz?: OwnQuiz;
+  quizTurn?: number;
 }
+/** A question the person wrote, or "off" when they don't want one at this stop. */
+export type OwnQuiz = "off" | { ask: string; right: string; wrong: string[] };
+export interface Quiz { ask: string; quote?: string; options: string[]; answer: number; why?: string }
 export interface Album {
   id: string;
   title: string;
@@ -67,6 +72,9 @@ export interface StoryStop {
   highlights: Highlight[];
   pending?: boolean;
   failed?: boolean;
+  quiz?: Quiz;
+  /** Only in the app, for the quiz editor. */
+  own?: OwnQuiz;
   photos: StoryPhoto[];
 }
 export interface StoryPhoto { id: string; kind: "image" | "video"; w: number; h: number; when: string; clip?: boolean }

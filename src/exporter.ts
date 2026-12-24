@@ -126,7 +126,7 @@ export async function exportPage(album: Album, story: Story, o: ExportOptions, p
     }
   };
   const [map] = await Promise.all([backdrop(story), ...Array.from({ length: PARALLEL }, work)]);
-  const data: Story = { ...story, stops: story.stops.map((s) => ({ ...s, pending: false, failed: false, photos: s.photos.map((p) => ({ ...p, clip: inside.has(p.id) })) })) };
+  const data: Story = { ...story, stops: story.stops.map((s) => ({ ...s, pending: false, failed: false, own: undefined, photos: s.photos.map((p) => ({ ...p, clip: inside.has(p.id) })) })) };
   const json = JSON.stringify({ story: data, backdrop: map }).replace(/</g, "\\u003c");
   return new Blob(
     [
