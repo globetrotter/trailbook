@@ -1,3 +1,4 @@
+import { agentHere } from "./count";
 import type { Quality } from "./exporter";
 import { FORMATS, type Format } from "./formats";
 import { searchPlaces } from "./lookup";
@@ -144,14 +145,20 @@ const tools = [
   },
 ];
 
+/** Lets the anonymous counts tell albums made by agents from those made by people. */
+const byAgent = <A extends unknown[], R>(run: (...a: A) => R) => (...a: A) => {
+  agentHere();
+  return run(...a);
+};
+
 export function offerToAgents() {
-  (window as any).trailbook = { status, edit, place, save };
+  (window as any).trailbook = { status: byAgent(status), edit: byAgent(edit), place: byAgent(place), save: byAgent(save) };
   const context = (document as any).modelContext;
   if (!context?.registerTool) return;
   for (const tool of tools)
     try {
       // Newer browsers return a promise, older ones nothing.
-      void Promise.resolve(context.registerTool(tool)).catch(() => {});
+      void Promise.resolve(context.registerTool({ ...tool, execute: byAgent(tool.execute as (c: Input) => unknown) })).catch(() => {});
     } catch {
       // Still an experiment in browsers: the page works without it.
     }

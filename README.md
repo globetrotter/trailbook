@@ -50,6 +50,8 @@ An agent that can run commands on your computer can turn a folder of photos into
 
 The ending of the `--out` file chooses the format, such as `.pdf`, `.mp4` or `.trailbook`.
 
+A run that writes an album reports it to the live site's anonymous count: only that the script made one, and in which formats. `--no-count` or the environment variable `TRAILBOOK_COUNT=off` switches that off, and `TRAILBOOK_COUNT` can name the `/api/count` address of your own copy instead.
+
 `--help` lists the options, such as a file with your title, places and notes. The command runs the app in a hidden Chrome, Edge or Chromium on your computer, so the photos stay there.
 
 The running app also serves these instructions at `/llms.txt`, offers the same steps to browser agents as `window.trailbook`, and registers them as [WebMCP](https://developer.chrome.com/docs/ai/webmcp) tools in browsers that support it.
@@ -75,7 +77,7 @@ On the web space, an optional `api/config.php` can hold the lookup settings, for
 
 ### How many albums are made
 
-A copy on a web space adds up anonymous monthly totals: albums created, and files exported by format. The page `/numbers/` shows them. It has no password of its own, so protect that folder in your hosting's settings if the totals are only for you. They are kept in `api/counts`, which uploads leave alone. A copy on your own computer counts nothing.
+A copy on a web space adds up anonymous monthly totals: albums created, and files exported by format, separately for people and AI agents. An agent is recognised when it uses `window.trailbook` or the WebMCP tools; one that only clicks counts as a person. The page `/numbers/` shows them. It has no password of its own, so protect that folder in your hosting's settings if the totals are only for you. They are kept in `api/counts`, which uploads leave alone. A copy on your own computer counts nothing, except for `scripts/album.mjs` as described above.
 
 ## How it is built
 

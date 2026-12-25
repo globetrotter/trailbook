@@ -8,6 +8,9 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+/** Where finished albums are counted, as anonymous totals. See web/api/index.php. */
+const COUNT = process.env.TRAILBOOK_COUNT || "https://trailbook.tothgati.de/api/count";
+
 const USAGE = `Usage: node scripts/album.mjs <folder or files> [options]
 
 Without --out it only reads the photos and prints what it found, as JSON.
@@ -21,6 +24,7 @@ Without --out it only reads the photos and prints what it found, as JSON.
   --lang en|de|hu      language of the album (default en)
   --quality small|medium|large   photo size in the .html (default medium)
   --no-clips           leave video clips out of the .html
+  --no-count           don't report the finished album to Trailbook's anonymous count
 
 edits.json, every part optional:
 {
@@ -31,7 +35,10 @@ edits.json, every part optional:
 }
 A stop is named by any photo in it. "quiz": "off" leaves the question out.
 
-It needs Chrome, Edge or Chromium. Set CHROME to its path if it isn't found.`;
+It needs Chrome, Edge or Chromium. Set CHROME to its path if it isn't found.
+
+A run that writes an album tells ${COUNT} only that the script wrote one and in which formats.
+--no-count or TRAILBOOK_COUNT=off switches that off. TRAILBOOK_COUNT can also hold another address.`;
 
 const stop = (why) => {
   console.error(why);
@@ -41,7 +48,7 @@ let args;
 try {
   args = parseArgs({ allowPositionals: true, options: {
     out: { type: "string", multiple: true }, edits: { type: "string" }, title: { type: "string" }, lang: { type: "string", default: "en" },
-    quality: { type: "string", default: "medium" }, "no-clips": { type: "boolean" }, help: { type: "boolean", short: "h" },
+    quality: { type: "string", default: "medium" }, "no-clips": { type: "boolean" }, "no-count": { type: "boolean" }, help: { type: "boolean", short: "h" },
   } });
 } catch (e) {
   stop(`${e.message}\n\n${USAGE}`);
@@ -72,6 +79,15 @@ if (o.edits)
   } catch (e) {
     stop(`${o.edits} could not be read: ${e.message}`);
   }
+
+/** Says that an album was made, and nothing about it. Never in the way: without a network it is simply not counted. */
+async function countAlbum() {
+  const demo = fileURLToPath(new URL("../public/demo/", import.meta.url));
+  if (o["no-count"] || COUNT === "off" || process.env.CI || process.env.DO_NOT_TRACK === "1" || files.every((f) => f.startsWith(demo))) return;
+  const formats = [...new Set(o.out.map(formatOf))].join(",");
+  const sent = await fetch(COUNT, { method: "POST", body: new URLSearchParams({ event: "script", formats }), signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false);
+  if (sent) console.error("Counted anonymously as one album made with the script. --no-count switches that off.");
+}
 
 const server = fileURLToPath(new URL("../dist/trailbook.mjs", import.meta.url));
 if (!existsSync(server)) stop("Build Trailbook first: npm install && npm run build");
@@ -158,6 +174,7 @@ try {
       await (await download).saveAs(resolve(out));
       report.files.push({ file: resolve(out), bytes: saved.bytes });
     }
+    await countAlbum();
   }
   console.log(JSON.stringify(report, null, 2));
 } catch (e) {
