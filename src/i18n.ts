@@ -31,6 +31,7 @@ const en = {
   intro: "Add the photos from a trip. Trailbook puts them on a map, sorts them into stops and writes the first draft of the story.",
   choose: "Choose photos and clips",
   demo: "Load Demo Trip",
+  howTo: "How it works",
   drop: "or drop them anywhere on this page",
   privacy: "Your photos stay on this device. Only a stop's position is sent, to look up its name and what is nearby.",
   yourAlbums: "Your albums",
@@ -147,6 +148,7 @@ const de: Record<Key, string> = {
   intro: "Füge die Fotos einer Reise hinzu. Trailbook setzt sie auf eine Karte, ordnet sie zu Stationen und entwirft daraus die Geschichte.",
   choose: "Fotos und Clips auswählen",
   demo: "Beispielreise laden",
+  howTo: "So geht’s",
   drop: "oder irgendwo auf diese Seite ziehen",
   privacy: "Deine Fotos bleiben auf diesem Gerät. Nur die Position einer Station wird übertragen, um ihren Namen und Sehenswertes in der Nähe zu finden.",
   yourAlbums: "Deine Alben",
@@ -262,6 +264,7 @@ const hu: Record<Key, string> = {
   intro: "Add hozzá egy utazás fotóit. A Trailbook térképre teszi, megállókba rendezi őket, és elkészíti a történet első vázlatát.",
   choose: "Fotók és klipek kiválasztása",
   demo: "Mintautazás betöltése",
+  howTo: "Útmutató",
   drop: "vagy húzd őket bárhová az oldalon",
   privacy: "A fotóid ezen az eszközön maradnak. Csak a megállók helyét küldjük el, hogy megkeressük a nevüket és a közeli látnivalókat.",
   yourAlbums: "Albumaid",
@@ -347,6 +350,8 @@ const hu: Record<Key, string> = {
 };
 
 export const words = { en, de, hu };
+/** The how-to pages, written by scripts/help.mjs. */
+export const HELP: Record<Lang, string> = { en: "/help.html", de: "/hilfe.html", hu: "/sugo.html" };
 export const LANG_NAMES: Record<Lang, string> = { en: "English", de: "Deutsch", hu: "Magyar" };
 
 export type T = (key: Key, vars?: Record<string, string | number>) => string;

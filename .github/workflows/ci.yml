@@ -75,6 +75,7 @@ jobs:
         env:
           OPERATOR: ${{ secrets.OPERATOR }}
           SITE_URL: ${{ secrets.SITE_URL }}
+          SITE_PUBLIC: ${{ vars.SITE_PUBLIC }}
         run: node scripts/personalize.mjs
       - if: steps.ready.outputs.go
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp

@@ -1,8 +1,9 @@
 import "./story.css";
 import "./app.css";
+import { offerToAgents, setOpenAlbum } from "./agent";
 import { deleteAlbum, dropMedia, getMedia, listAlbums, putMedia, saveAlbum } from "./db";
 import { type ExportOptions, type Quality, PRESETS, estimate, exportPage, fileName } from "./exporter";
-import { type Key, LANG_NAMES, dayRange, fileSize, moment, plural, translator } from "./i18n";
+import { HELP, type Key, LANG_NAMES, dayRange, fileSize, moment, plural, translator } from "./i18n";
 import { highlightsAt, placeAt, searchPlaces } from "./lookup";
 import { TripMap } from "./map";
 import { PARALLEL, type Read, readImage, readVideo } from "./media";
@@ -53,8 +54,8 @@ function forget() {
 }
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/webm,video/quicktime,.heic,.heif,.jpg,.jpeg,.png,.webp,.mp4,.m4v,.webm,.mov";
-function filePicker(label: string, cls: string, pick: (f: File[]) => void) {
-  const input = h("input", { type: "file", multiple: true, accept: ACCEPT, class: "sr", onchange: () => {
+function filePicker(id: string, label: string, cls: string, pick: (f: File[]) => void) {
+  const input = h("input", { type: "file", id, multiple: true, accept: ACCEPT, class: "sr", onchange: () => {
     const files = [...(input.files ?? [])];
     input.value = "";
     if (files.length) pick(files);
@@ -69,6 +70,7 @@ const newAlbum = (demo = false): Album => ({ id: uid(), title: "", lang, radius:
 async function home() {
   leave?.();
   leave = undefined;
+  setOpenAlbum();
   forget();
   document.title = "Trailbook";
   onFiles = (files) => openAlbum(newAlbum(), files);
@@ -84,12 +86,12 @@ async function home() {
   } }, t("demo"));
   app.replaceChildren(
     h("main", { class: "home" },
-      h("div", { class: "home-top" }, h("p", { class: "wordmark" }, "Trailbook"), langPicker((l) => (setLang(l), void home()))),
+      h("div", { class: "home-top" }, h("p", { class: "wordmark" }, "Trailbook"), h("a", { href: HELP[lang] }, t("howTo")), langPicker((l) => (setLang(l), void home()))),
       h("div", { class: "hero" },
         h("div", { class: "hero-text" },
           h("h1", {}, t("tagline")),
           h("p", {}, t("intro")),
-          h("div", { class: "actions" }, filePicker(t("choose"), "main", (f) => onFiles(f)), demo),
+          h("div", { class: "actions" }, filePicker("photos", t("choose"), "main", (f) => onFiles(f)), demo),
           h("p", { class: "hint" }, t("drop")),
         ),
         h("div", { class: "hero-art", "aria-hidden": "true" }, ...["positano.jpg", "colosseum.jpg", "trastevere.jpg"].map((f) => h("img", { src: `/demo/${f}`, alt: "" }))),
@@ -433,8 +435,8 @@ function openAlbum(album: Album, files: File[] = []) {
     size.textContent = n ? fileSize(n, album.lang) : "";
     sizeNote.textContent = n ? t("estimate", { size: fileSize(n, album.lang) }) + (n > 80e6 ? `. ${t("big")}` : "") : "";
   }
-  async function doExport() {
-    if (!album.stops.length) return say(t("empty"));
+  async function doExport(o = out) {
+    if (!album.stops.length) return void say(t("empty"));
     exportButton.disabled = true;
     const bar = h("progress", { max: 1, value: 0 });
     const text = h("p", {}, "");
@@ -445,7 +447,7 @@ function openAlbum(album: Album, files: File[] = []) {
       // Finish lookups first, so the page has the same place information as the app.
       while (pending.size && !gone) await new Promise((r) => setTimeout(r, 300));
       const s = story();
-      const blob = await exportPage(album, s, out, (n, total) => {
+      const blob = await exportPage(album, s, o, (n, total) => {
         bar.max = total;
         bar.value = n;
         text.textContent = t("exporting", { n, total });
@@ -458,14 +460,25 @@ function openAlbum(album: Album, files: File[] = []) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 120_000);
       say(t("exported", { name, size: fileSize(blob.size, album.lang) }));
+      return { file: name, bytes: blob.size };
     } catch {
       say(t("exportFailed"), true);
+    } finally {
+      exportButton.disabled = false;
     }
-    exportButton.disabled = false;
   }
   const exportButton = h("button", { type: "button", class: "export", onclick: () => void doExport() });
 
   // ----- Page -----
+  function changeLang(l: Lang) {
+    album.lang = l;
+    setLang(l);
+    failed.clear();
+    map.setLang(l, t);
+    drawChrome();
+    view.update(story());
+    regroup();
+  }
   const bar = h("div", { class: "bar" });
   const empty = h("p", { class: "empty" });
   const settings = h("section", { class: "settings" });
@@ -478,15 +491,7 @@ function openAlbum(album: Album, files: File[] = []) {
     empty.textContent = t("empty");
     bar.replaceChildren(
       h("button", { type: "button", class: "wordmark", title: t("back"), "aria-label": `Trailbook, ${t("back")}`, onclick: () => void home() }, "Trailbook"),
-      langPicker((l) => {
-        album.lang = l;
-        setLang(l);
-        failed.clear();
-        map.setLang(l, t);
-        drawChrome();
-        view.update(story());
-        regroup();
-      }),
+      langPicker(changeLang),
       exportButton,
     );
     const radio = (id: string, label: string, options: [string, string][], now: string, pick: (v: string) => void) =>
@@ -505,7 +510,7 @@ function openAlbum(album: Album, files: File[] = []) {
     settings.replaceChildren(
       h("h2", {}, t("settings")),
       h("div", { class: "cols" },
-        h("div", {}, filePicker(t("add"), "main", (f) => void take(f)),
+        h("div", {}, filePicker("photos", t("add"), "main", (f) => void take(f)),
           radio("radius", t("stopSize"), [["0", t("auto")], ["400", t("near")], ["1500", t("town")], ["15000", t("region")]], String(album.radius), (v) => ((album.radius = +v), regroup(true)))),
         h("div", {},
           radio("quality", t("quality"), (Object.keys(PRESETS) as Quality[]).map((q) => [q, t(q)]), out.quality, (v) => ((out.quality = v as Quality), void measure())),
@@ -530,6 +535,33 @@ function openAlbum(album: Album, files: File[] = []) {
     view.destroy();
     map.map.remove();
   };
+  setOpenAlbum({
+    read: () => ({ album, story: story(), busy: !!importing || pending.size > 0, message: notice.hidden ? undefined : [...notice.querySelectorAll("p, li")].map((x) => x.textContent).join(" ") }),
+    edit: (c) => {
+      if (c.title !== undefined) album.title = c.title;
+      const s = c.stop ? album.stops[c.stop - 1] : undefined;
+      if (s) {
+        if (c.name !== undefined) s.name = c.name.trim() || undefined;
+        if (c.note !== undefined) s.note = c.note;
+        if (c.quiz !== undefined) s.quiz = c.quiz;
+      }
+      if (c.language && c.language !== album.lang) return changeLang(c.language);
+      drawChrome();
+      view.update(story());
+      map.show(pins(), false);
+      save();
+    },
+    place: (ids, p) => {
+      chosen.clear();
+      for (const id of ids) chosen.add(id);
+      placeChosen(p);
+    },
+    save: async (o) => {
+      const done = await doExport({ quality: o.quality ?? out.quality, clips: o.clips ?? out.clips });
+      if (!done) throw new Error(notice.textContent ?? "The export did not finish.");
+      return done;
+    },
+  });
   drawTray();
   map.show(pins(), true);
   if (files.length) void take(files);
@@ -574,4 +606,5 @@ addEventListener("drop", (e) => {
 });
 
 setLang(lang);
+offerToAgents();
 void home();
