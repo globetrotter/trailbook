@@ -49,7 +49,7 @@ GitHub can do the upload after every change to `main`, over encrypted FTP. It ne
 | `FTP_PASSWORD` | That user's password |
 | `SITE_URL` | The address of the site, starting with `https://` |
 
-Without them, the upload is skipped. An optional fifth secret, `OPERATOR`, says who runs the site: the name on the first line, then the postal address, then an email address and, if you like, a phone number, each on its own line. With it, the site gets a legal notice and a privacy policy, linked at the bottom of every page. The texts in `scripts/legal.mjs` describe this app on All-Inkl hosting in Germany, so check that they fit your copy. If you upload by hand, run `node scripts/personalize.mjs` after the build, with `OPERATOR` and `SITE_URL` set.
+Without them, the upload is skipped. An optional fifth secret, `OPERATOR`, says who runs the site: the name on the first line, then the postal address, then an email address and, if you like, a phone number, each on its own line. With it, the site gets a legal notice and a privacy policy, linked at the bottom of every page. The texts in `scripts/legal.mjs` describe this app on All-Inkl hosting in Germany, with access logs that shorten IP addresses and are kept for 7 days, and with access statistics made from them, so check that they fit your copy. If you upload by hand, run `node scripts/personalize.mjs` after the build, with `OPERATOR` and `SITE_URL` set.
 
  The upload also stops if the site doesn't ask for a password, so a private copy can't go public by accident. To run a public copy, set the Actions variable `SITE_PUBLIC` to `true`. That needs the legal pages.
 
