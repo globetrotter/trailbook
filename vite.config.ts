@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
+import { helpPlugin } from "./scripts/help.mjs";
 import { handleApi } from "./server/api.ts";
 
 // In development the lookups run inside Vite, using the same code as the deployed server.
@@ -18,7 +19,7 @@ const api: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [api],
+  plugins: [api, helpPlugin()],
   worker: { format: "es" },
   build: { target: "es2022", outDir: "dist/app", emptyOutDir: true, chunkSizeWarningLimit: 2500 },
 });

@@ -6,11 +6,22 @@
     <meta name="theme-color" content="#c4281c" />
     <meta name="robots" content="noindex" />
     <title>Trailbook</title>
+    <meta name="description" content="Turn the photos of a trip into a story on a map and share it as one file. Free, without an account, and your photos are not uploaded." />
+    <link rel="canonical" href="http://localhost:4321/" />
+    <link rel="help" href="/help.html" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions for AI agents" />
+    <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "WebApplication", "name": "Trailbook", "url": "http://localhost:4321/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "inLanguage": ["en", "de", "hu"], "isAccessibleForFree": true, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }, "license": "https://opensource.org/license/mit" }</script>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon.png" />
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <h1>Trailbook</h1>
+      <p>Trailbook turns the photos of a trip into a story on a map, saved as one HTML file to share. Your photos stay in your browser. Making an album needs JavaScript.</p>
+      <p><a href="/help.html">How it works</a> · <a href="/hilfe.html" lang="de">So geht’s</a> · <a href="/sugo.html" lang="hu">Útmutató</a></p>
+      <p>AI agents: <a href="/llms.txt">/llms.txt</a> explains how to make an album from your owner's photos and return the finished file.</p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

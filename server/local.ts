@@ -13,7 +13,7 @@ const root = join(fileURLToPath(new URL(".", import.meta.url)), "app");
 const port = Number(process.env.PORT) || 4321;
 const lan = process.argv.includes("--lan");
 const TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".heic": "image/heic", ".mp4": "video/mp4", ".mov": "video/quicktime", ".woff2": "font/woff2", ".woff": "font/woff", ".wasm": "application/wasm",
 };
 const CSP = csp.join("; ");

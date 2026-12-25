@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleApi, makeGate, placeName, rank } from "../server/api";
-import { words } from "../src/i18n";
+import { HELP, words } from "../src/i18n";
+import { LOCAL, PAGES, helpPage, llms, texts } from "../scripts/help.mjs";
 import { imprintPage, privacyPage, readOperator } from "../scripts/legal.mjs";
 import { goodPlace, imageMeta, isHeif, moovMeta, parseOffset, videoMeta } from "../src/meta";
 import { type QuizSource, makeQuiz } from "../src/quiz";
@@ -227,5 +228,34 @@ describe("legal pages", () => {
   it("refuse incomplete details", () => {
     expect(() => readOperator("Erika Muster\nerika@example.org")).toThrow();
     expect(readOperator("Erika Muster\nMusterweg 1\n12345 Musterstadt\nerika@example.org\n+49 30 123456").phone).toBe("+49 30 123456");
+  });
+});
+
+describe("how-to pages", () => {
+  const langs = ["en", "de", "hu"] as const;
+  it("say the same in all three languages", () => {
+    for (const l of langs) {
+      for (const k of ["steps", "uses", "faq"] as const) expect(texts[l][k], `${l}.${k}`).toHaveLength(texts.en[k].length);
+      expect(Object.keys(texts[l])).toEqual(Object.keys(texts.en));
+      expect(HELP[l]).toBe(`/${PAGES[l]}`);
+    }
+  });
+  it("carry their questions as structured data", () => {
+    for (const l of langs) {
+      const page = helpPage(l, { title: "/a", titleExt: "/b", text: "/c", textExt: "/d" });
+      const found = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(page)![1]);
+      expect(found.mainEntity).toHaveLength(texts[l].faq.length);
+      expect(page).toContain(`${LOCAL}/llms.txt`);
+      expect(page).not.toContain("undefined");
+    }
+  });
+  it("tell agents only what exists", () => {
+    const agent = readFileSync("src/agent.ts", "utf8");
+    for (const [, name] of llms.matchAll(/window\.trailbook\.(\w+)/g)) expect(agent).toMatch(new RegExp(`window as any\\)\\.trailbook = \\{[^}]*\\b${name}\\b`));
+    for (const name of ["album_status", "edit_album", "place_photos", "export_album"]) expect(agent).toContain(`name: "${name}"`);
+    const command = readFileSync("scripts/album.mjs", "utf8");
+    for (const [, option] of llms.matchAll(/--([a-z-]+)/g)) expect(command, option).toMatch(new RegExp(`"?${option}"?: \\{ type`));
+    // Some servers send plain text without saying which characters it uses.
+    expect(llms).toMatch(/^[\x20-\x7e\n]*$/);
   });
 });

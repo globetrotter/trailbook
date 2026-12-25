@@ -36,6 +36,17 @@ You need [Node](https://nodejs.org) 22.12 or newer.
 
 Settings are environment variables: `PORT`, `CONTACT` (an address or URL sent to the lookup services so they can reach you), `LOOKUPS=off` (stops all lookups), `NOMINATIM_URL` and `WIKIPEDIA_URL` (other servers; the second must contain `{lang}`).
 
+## Let an AI agent make the album
+
+An agent that can run commands on your computer can turn a folder of photos into a finished album. With Trailbook running, tell it, for example: "Read http://localhost:4321/llms.txt and make a Trailbook album from ~/Pictures/Rome." By hand, after the steps above:
+
+    node scripts/album.mjs ~/Pictures/Rome                    # shows the stops, and photos without a place
+    node scripts/album.mjs ~/Pictures/Rome --out rome.html    # writes the album
+
+`--help` lists the options, such as a file with your title, places and notes. The command runs the app in a hidden Chrome, Edge or Chromium on your computer, so the photos stay there.
+
+The running app also serves these instructions at `/llms.txt`, offers the same steps to browser agents as `window.trailbook`, and registers them as [WebMCP](https://developer.chrome.com/docs/ai/webmcp) tools in browsers that support it.
+
 ## Put it on a web space
 
 Trailbook runs on any web hosting with PHP 8.1 or newer and Apache. Pick a PHP version that [still gets security fixes](https://www.php.net/supported-versions.php). `npm run build:web` puts everything to upload into `dist/web`.
@@ -51,7 +62,7 @@ GitHub can do the upload after every change to `main`, over encrypted FTP. It ne
 
 Without them, the upload is skipped. An optional fifth secret, `OPERATOR`, says who runs the site: the name on the first line, then the postal address, then an email address and, if you like, a phone number, each on its own line. With it, the site gets a legal notice and a privacy policy, linked at the bottom of every page. The texts in `scripts/legal.mjs` describe this app on All-Inkl hosting in Germany, with access logs that shorten IP addresses and are kept for 7 days, and with access statistics made from them, so check that they fit your copy. If you upload by hand, run `node scripts/personalize.mjs` after the build, with `OPERATOR` and `SITE_URL` set.
 
- The upload also stops if the site doesn't ask for a password, so a private copy can't go public by accident. To run a public copy, set the Actions variable `SITE_PUBLIC` to `true`. That needs the legal pages.
+ The upload also stops if the site doesn't ask for a password, so a private copy can't go public by accident. To run a public copy, set the Actions variable `SITE_PUBLIC` to `true`. That needs the legal pages. A public copy also asks search engines and AI agents to find it: it gets a `robots.txt` and a sitemap, and only its legal pages stay out of search results.
 
 On the web space, an optional `api/config.php` can hold the lookup settings, for example `<?php return ["CONTACT" => "https://example.org"];`. Uploads leave it alone.
 
@@ -61,6 +72,8 @@ On the web space, an optional `api/config.php` can hold the lookup settings, for
 - `src/quiz.ts` writes the quiz questions.
 - `src/media.worker.ts` reads and shrinks photos. HEIC uses the browser's own support where there is one, otherwise libheif.
 - `server/api.ts` holds the three lookups: `/api/reverse`, `/api/search` and `/api/highlights`. `server/local.ts` serves them together with the app. `web/api/index.php` is the same in PHP, and a test compares the two.
+- `src/agent.ts` is what AI agents can do on the page, and `scripts/album.mjs` uses it from the command line.
+- `scripts/help.mjs` holds the how-to and FAQ pages and `llms.txt`.
 - `scripts/make-demo.mjs` draws the demo trip in `public/demo`.
 
 ## Before opening it to other people
