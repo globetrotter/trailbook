@@ -9,46 +9,54 @@ on:
 permissions:
   contents: read
 
+# Actions are pinned to a commit, because a tag can be moved. Dependabot keeps them up to date.
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
       - run: npm run build:web
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: dist/web
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
 
+  # Uploads exactly what was tested. No npm package runs in this job, so none can reach the web space login.
   deploy:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: deploy
-    env:
-      FTP_SERVER: ${{ secrets.FTP_SERVER }}
-      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-      SITE_URL: ${{ secrets.SITE_URL }}
-      SITE_PUBLIC: ${{ vars.SITE_PUBLIC }}
     steps:
       - id: ready
         name: Look for the web space login
+        env:
+          READY: ${{ secrets.FTP_SERVER != '' && secrets.FTP_USERNAME != '' && secrets.FTP_PASSWORD != '' && secrets.SITE_URL != '' }}
         run: |
-          if [[ -n "$FTP_SERVER" && -n "$FTP_USERNAME" && -n "$FTP_PASSWORD" && -n "$SITE_URL" ]]; then echo "go=yes" >> "$GITHUB_OUTPUT"
+          if [[ "$READY" == "true" ]]; then echo "go=yes" >> "$GITHUB_OUTPUT"
           else echo "::notice::Not deployed: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD and SITE_URL are not all set."; fi
       - if: steps.ready.outputs.go
-        uses: actions/checkout@v4
-      - if: steps.ready.outputs.go
-        uses: actions/setup-node@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
-          cache: npm
+          persist-credentials: false
       - if: steps.ready.outputs.go
-        run: npm ci && npm run build:web
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: dist/web
       - if: steps.ready.outputs.go
         env:
           OPERATOR: ${{ secrets.OPERATOR }}
@@ -57,4 +65,10 @@ jobs:
       - if: steps.ready.outputs.go
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
       - if: steps.ready.outputs.go
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+          SITE_PUBLIC: ${{ vars.SITE_PUBLIC }}
         run: scripts/deploy.sh

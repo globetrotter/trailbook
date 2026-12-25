@@ -38,7 +38,7 @@ Settings are environment variables: `PORT`, `CONTACT` (an address or URL sent to
 
 ## Put it on a web space
 
-Trailbook runs on any web hosting with PHP 8.1 or newer and Apache. `npm run build:web` puts everything to upload into `dist/web`.
+Trailbook runs on any web hosting with PHP 8.1 or newer and Apache. Pick a PHP version that [still gets security fixes](https://www.php.net/supported-versions.php). `npm run build:web` puts everything to upload into `dist/web`.
 
 GitHub can do the upload after every change to `main`, over encrypted FTP. It needs four [Actions secrets](https://docs.github.com/actions/security-guides/using-secrets-in-github-actions):
 
@@ -66,6 +66,7 @@ On the web space, an optional `api/config.php` can hold the lookup settings, for
 ## Before opening it to other people
 
 - The public [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) server allows one request per second for the whole app, not per visitor. When it is busy, the app takes a stop's name from the map tiles instead, which is less exact and leaves out the country. The place search has no such fallback, so a very busy site needs its own geocoder (`NOMINATIM_URL`).
+- On a web space, each visitor gets 300 new lookups per 10 minutes. The server counts them under a salted hash of the IP address and replaces both at the first new lookup after that.
 - A public website may need a legal notice and a privacy policy, depending on where you live. See `OPERATOR` above.
 - Albums live in one browser on one device. Clearing the browser's data deletes them, so export what you want to keep.
 

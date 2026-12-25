@@ -8,7 +8,14 @@ const CONTACT = "";
 const LANGS = ["en", "de", "hu"];
 const KEEP_SECONDS = 2592000;
 const GAP_SECONDS = 1.1;
-const MAX_WAIT_SECONDS = 20;
+const MAX_WAIT_SECONDS = 8;
+/** How many requests may wait for Nominatim at once. Each one keeps a PHP process busy. */
+const QUEUE = 5;
+/** One visitor may ask this many new questions per window. Remembered answers don't count. */
+const VISITOR_LIMIT = 300;
+const WINDOW_SECONDS = 600;
+const MAX_VISITORS = 5000;
+const MAX_ANSWERS = 20000;
 
 class Bad extends Exception {}
 class Busy extends Exception {}
@@ -26,6 +33,7 @@ function reply(int $status, mixed $body, array $headers = []): never
     http_response_code($status);
     header("Content-Type: application/json; charset=utf-8");
     header("X-Content-Type-Options: nosniff");
+    header_remove("X-Powered-By");
     header("Cache-Control: no-store");
     foreach ($headers as $h) header($h);
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
@@ -41,14 +49,64 @@ function store(): string
     if (!is_writable($dir)) {
         $dir = sys_get_temp_dir() . "/trailbook-" . substr(hash("sha256", __DIR__), 0, 16);
         if (!is_dir($dir)) @mkdir($dir, 0700);
+        // The temporary folder can be shared, so make sure nobody else prepared this one.
+        if (is_link($dir) || (function_exists("posix_geteuid") && @fileowner($dir) !== posix_geteuid())) throw new Exception("no safe folder");
     }
     if (!is_file("$dir/.htaccess")) @file_put_contents("$dir/.htaccess", "Require all denied\n");
     return $dir;
 }
 
+/**
+ * Stops one visitor from using up the lookups for everybody. Addresses are kept only as a hash,
+ * with a random salt that is thrown away together with the counts when the next window starts.
+ */
+function countVisitor(): void
+{
+    $address = @inet_pton($_SERVER["REMOTE_ADDR"] ?? "") ?: "";
+    // One IPv6 connection owns a whole /64.
+    if (strlen($address) === 16) $address = substr($address, 0, 8);
+    $f = fopen(store() . "/visitors", "c+");
+    if (!$f || !flock($f, LOCK_EX)) throw new Exception("no visitor file");
+    $window = intdiv(time(), WINDOW_SECONDS);
+    $seen = json_decode((string) stream_get_contents($f), true);
+    if (!is_array($seen) || ($seen["window"] ?? null) !== $window) $seen = ["window" => $window, "salt" => bin2hex(random_bytes(16)), "counts" => []];
+    $who = substr(hash_hmac("sha256", $address, $seen["salt"]), 0, 16);
+    $n = ($seen["counts"][$who] ?? 0) + 1;
+    $ok = $n <= VISITOR_LIMIT && ($n > 1 || count($seen["counts"]) < MAX_VISITORS);
+    if ($ok) {
+        $seen["counts"][$who] = $n;
+        ftruncate($f, 0);
+        rewind($f);
+        fwrite($f, json_encode($seen));
+    }
+    fclose($f);
+    if (!$ok) throw new Busy();
+}
+
+/** A place in the queue for Nominatim, held until the returned file is closed. */
+function queue(): mixed
+{
+    for ($i = 0; $i < QUEUE; $i++) {
+        $f = fopen(store() . "/queue$i", "c");
+        if ($f && flock($f, LOCK_EX | LOCK_NB)) return $f;
+    }
+    throw new Busy();
+}
+
+/** Clears out answers that are too old to use, and the oldest ones when there are too many. */
+function tidy(): void
+{
+    $files = [];
+    foreach (glob(store() . "/*.json") ?: [] as $f) $files[$f] = (int) @filemtime($f);
+    arsort($files);
+    $i = 0;
+    foreach ($files as $f => $time) if (++$i > MAX_ANSWERS || $time < time() - KEEP_SECONDS) @unlink($f);
+}
+
 /** Nominatim allows one request per second for the whole app, however many people use it. */
 function takeTurn(): void
 {
+    $place = queue();
     $f = fopen(store() . "/turn", "c+");
     if (!$f) throw new Exception("no turn file");
     $until = microtime(true) + MAX_WAIT_SECONDS;
@@ -64,6 +122,7 @@ function takeTurn(): void
     fflush($f);
     flock($f, LOCK_UN);
     fclose($f);
+    fclose($place);
 }
 
 function fetchJson(string $base, array $query, string $lang): array
@@ -163,13 +222,14 @@ function highlights(float $lat, float $lon, string $lang): array
     return array_slice($found, 0, 2);
 }
 
-function coords(): array
+/** Rounded to what a place name (11 m) or an article nearby (110 m) needs. */
+function coords(int $decimals): array
 {
     $out = [];
     foreach (["lat" => 90, "lon" => 180] as $k => $max) {
         $v = $_POST[$k] ?? "";
         if (!is_string($v) || !preg_match('/^-?\d{1,3}(\.\d{1,12})?$/', $v) || abs((float) $v) > $max) throw new Bad();
-        $out[] = (float) $v;
+        $out[] = round((float) $v, $decimals);
     }
     return $out;
 }
@@ -187,17 +247,17 @@ try {
         $q = is_string($_POST["q"] ?? null) ? trim($_POST["q"]) : "";
         if ($q === "" || strlen($q) > 400) throw new Bad();
         $args = [$q];
-    } elseif ($what === "reverse" || $what === "highlights") $args = coords();
+    } elseif ($what === "reverse") $args = coords(4);
+    elseif ($what === "highlights") $args = coords(3);
     else reply(404, ["error" => "not found"]);
 
     $file = store() . "/" . hash("sha256", json_encode([$what, $args, $lang])) . ".json";
     if (is_file($file) && filemtime($file) > time() - KEEP_SECONDS) $body = json_decode((string) file_get_contents($file), true);
     else {
+        countVisitor();
         $body = $what(...$args, ...[$lang]);
         @file_put_contents($file, json_encode($body, JSON_INVALID_UTF8_SUBSTITUTE), LOCK_EX);
-        // Now and then, clear out what is too old to use.
-        if (random_int(1, 100) === 1)
-            foreach (glob(store() . "/*.json") ?: [] as $f) if (filemtime($f) < time() - KEEP_SECONDS) @unlink($f);
+        if (random_int(1, 100) === 1) tidy();
     }
     reply(200, $body);
 } catch (Bad) {
