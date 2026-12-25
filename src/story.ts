@@ -16,7 +16,7 @@ export interface Edits {
   quiz(id: string, v: OwnQuiz | undefined): void;
   otherQuiz(id: string): void;
 }
-export interface StoryOptions { media(id: string, size: MediaSize): Promise<string>; edits?: Edits; mapSlot?: HTMLElement; /** Called as the reader moves from stop to stop; undefined above the first one. */ onReach?(id: string | undefined): void }
+export interface StoryOptions { media(id: string, size: MediaSize): Promise<string>; edits?: Edits; mapSlot?: HTMLElement; /** Goes under the facts on the cover. */ coverSlot?(): Child; /** Called as the reader moves from stop to stop; undefined above the first one. */ onReach?(id: string | undefined): void }
 
 type Child = Node | string | false | undefined | null;
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, any> = {}, ...kids: Child[]): HTMLElementTagNameMap[K] {
@@ -197,7 +197,7 @@ export class StoryView {
       h(
         "header",
         { class: `cover n${picks.length}` },
-        h("div", { class: "cover-text" }, this.text("h1", "title", story.title, t("titleLabel"), this.opts.edits?.title), h("p", { class: "facts" }, facts.join(" · "))),
+        h("div", { class: "cover-text" }, this.text("h1", "title", story.title, t("titleLabel"), this.opts.edits?.title), h("p", { class: "facts" }, facts.join(" · ")), this.opts.coverSlot?.()),
         h("div", { class: "cover-photos" }, ...picks.map((p) => this.picture(p, "l", ""))),
       ),
       this.nav,

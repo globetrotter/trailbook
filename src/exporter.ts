@@ -4,6 +4,7 @@ import type { Backdrop } from "./map";
 import { stopColour } from "./story";
 import { CREDIT_TEXT, Painter, type Point, degrees, frame, line, on } from "./formats/still";
 import { PARALLEL, shrink } from "./media";
+import { siteAddress } from "./share";
 import type { Album, Photo, Story } from "./types";
 
 export type Quality = "small" | "medium" | "large";
@@ -113,7 +114,7 @@ export async function exportPage(album: Album, story: Story, o: ExportOptions, p
   };
   const [map] = await Promise.all([backdrop(story), ...Array.from({ length: PARALLEL }, work)]);
   const data: Story = { ...story, stops: story.stops.map((s) => ({ ...s, pending: false, failed: false, own: undefined, photos: s.photos.map((p) => ({ ...p, clip: inside.has(p.id) })) })) };
-  const json = JSON.stringify({ story: data, bounds: map?.bounds }).replace(/</g, "\\u003c");
+  const json = JSON.stringify({ story: data, bounds: map?.bounds, home: siteAddress() }).replace(/</g, "\\u003c");
   const facts = [story.dates, plural(t, "stops1", "stopsN", story.stops.length), plural(t, "photos1", "photosN", shots.length)].filter(Boolean);
 
   // iPhones preview a received file without running its script, so the story is also there as a plain page.
@@ -135,11 +136,16 @@ export async function exportPage(album: Album, story: Story, o: ExportOptions, p
       map ? `<div class="plain-map">${plain(plainMap(map), "backdrop")}</div>\n` : "",
       `<script type="application/json" id="story">${json}</script>\n<script>${js.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--")}</script>\n`,
       ...stops,
-      plain(`<footer class="made">${esc(t("made"))}</footer>`),
+      plain(madeWith(story)),
       "</div>\n</body>\n</html>\n",
     ],
     { type: "text/html" },
   );
+}
+
+function madeWith(story: Story) {
+  const t = translator(story.lang);
+  return `<footer class="made"><p>${esc(t("made"))}</p><a href="${esc(siteAddress())}">${esc(t("makeOwn"))}</a></footer>`;
 }
 
 export function fileName(title: string, ending = "html") {

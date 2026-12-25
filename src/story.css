@@ -152,7 +152,13 @@ img:not([src]) { color: transparent; }
 .stage img, .stage video { width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; }
 .clip-note { position: absolute; bottom: 12px; padding: 8px 14px; background: var(--ink); }
 
-.made { padding: 28px 20px; background: var(--ink); color: #fff; font-weight: 700; }
+.sharing { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.share { min-height: 44px; padding: 6px 18px; border: 2px solid currentColor; background: none; font-weight: 800; }
+@media (hover: hover) { .share:hover { background: #fff; border-color: #fff; color: var(--ink); } }
+.share-said { font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+.cover :focus-visible, .made :focus-visible { outline-color: var(--saffron); }
+.made { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 20px; background: var(--ink); color: #fff; font-weight: 700; }
+.made a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* The album without scripts, as iPhones preview a file. */
 .js #plain { display: none; }
@@ -192,4 +198,4 @@ html:not(.js) #plain noscript { display: contents; }
   .stopbar-map { padding-inline: 48px 28px; }
   .made { padding-inline: 48px; }
 }
-@media print { .map-wrap { position: static; height: 400px; } }
+@media print { .sharing { display: none; } .map-wrap { position: static; height: 400px; } }
