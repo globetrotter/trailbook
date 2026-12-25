@@ -37,7 +37,7 @@ export class TripMap {
       if (this.picking) this.opts.onPick?.({ lat: p.lat, lon: p.lng });
     });
     if (opts.backdrop) this.still = L.imageOverlay(opts.backdrop.src, opts.backdrop.bounds, { pane: "tilePane" }).addTo(this.map);
-    new ResizeObserver(() => this.map.invalidateSize()).observe(box);
+    new ResizeObserver(() => box.isConnected && this.map.invalidateSize()).observe(box);
     void this.drawBase();
   }
 

@@ -2,6 +2,7 @@ import "./story.css";
 import "./app.css";
 import { offerToAgents, setOpenAlbum } from "./agent";
 import { deleteAlbum, dropMedia, getMedia, listAlbums, putMedia, saveAlbum } from "./db";
+import { FORMATS, type Format, makeFormat } from "./formats";
 import { type ExportOptions, type Quality, PRESETS, estimate, exportPage, fileName } from "./exporter";
 import { HELP, type Key, LANG_NAMES, dayRange, fileSize, moment, plural, translator } from "./i18n";
 import { highlightsAt, placeAt, searchPlaces } from "./lookup";
@@ -63,6 +64,18 @@ function filePicker(id: string, label: string, cls: string, pick: (f: File[]) =>
   return h("label", { class: `button ${cls}` }, input, label);
 }
 
+/** No file types here: iPhones grey out files with an ending they don't know. */
+function albumPicker(pick: (f: File) => void) {
+  const input = h("input", { type: "file", id: "album-file", class: "sr", onchange: () => {
+    const f = input.files?.[0];
+    input.value = "";
+    if (f) pick(f);
+  } });
+  return input;
+}
+const isAlbumFile = (f: File) => /\.trailbook$/i.test(f.name);
+let openFile: (f: File) => Promise<void> = async () => {};
+
 const newAlbum = (demo = false): Album => ({ id: uid(), title: "", lang, radius: 0, photos: [], stops: [], updated: Date.now(), demo });
 
 // ---------- Start page ----------
@@ -84,6 +97,20 @@ async function home() {
       demo.disabled = false;
     }
   } }, t("demo"));
+  const opened = h("p", { class: "opened", role: "status", hidden: true });
+  const reopen = h("label", { class: "reopen" }, albumPicker((f) => void openFile(f)), t("openFile"));
+  openFile = async (f) => {
+    opened.hidden = false;
+    opened.textContent = t("opening", { n: 0, total: "…" });
+    try {
+      const { unpackAlbum } = await import("./formats/keep");
+      const album = await unpackAlbum(f, (n, total) => (opened.textContent = t("opening", { n, total })));
+      openAlbum(album);
+    } catch (e) {
+      const why = (e as Error)?.message;
+      opened.textContent = t(why === "full" || why === "newAlbum" ? why : "badAlbum");
+    }
+  };
   app.replaceChildren(
     h("main", { class: "home" },
       h("div", { class: "home-top" }, h("p", { class: "wordmark" }, "Trailbook"), h("a", { href: HELP[lang] }, t("howTo")), langPicker((l) => (setLang(l), void home()))),
@@ -93,6 +120,8 @@ async function home() {
           h("p", {}, t("intro")),
           h("div", { class: "actions" }, filePicker("photos", t("choose"), "main", (f) => onFiles(f)), demo),
           h("p", { class: "hint" }, t("drop")),
+          reopen,
+          opened,
         ),
         h("div", { class: "hero-art", "aria-hidden": "true" }, ...["positano.jpg", "colosseum.jpg", "trastevere.jpg"].map((f) => h("img", { src: `/demo/${f}`, alt: "" }))),
       ),
@@ -295,11 +324,11 @@ function openAlbum(album: Album, files: File[] = []) {
 
   // ----- Import -----
   const notice = h("div", { class: "notice", role: "status", hidden: true });
-  function say(text: string, bad = false, details: string[] = [], button?: HTMLElement) {
+  function say(text: string, bad = false, details: string[] = [], extra?: HTMLElement) {
     notice.hidden = false;
     notice.className = bad ? "notice bad" : "notice";
     const list = details.length > 0 && h("ul", {}, ...details.slice(0, 50).map((d) => h("li", {}, d)));
-    notice.replaceChildren(h("p", {}, text), ...(list ? [list] : []), button ?? h("button", { type: "button", onclick: () => { notice.hidden = true; } }, t("close")));
+    notice.replaceChildren(h("p", {}, text), ...(list ? [list] : []), ...(extra ? [extra] : []), h("button", { type: "button", onclick: () => { notice.hidden = true; } }, t("close")));
   }
 
   async function take(list: File[]) {
@@ -435,39 +464,65 @@ function openAlbum(album: Album, files: File[] = []) {
     size.textContent = n ? fileSize(n, album.lang) : "";
     sizeNote.textContent = n ? t("estimate", { size: fileSize(n, album.lang) }) + (n > 80e6 ? `. ${t("big")}` : "") : "";
   }
-  async function doExport(o = out) {
-    if (!album.stops.length) return void say(t("empty"));
-    exportButton.disabled = true;
+  let making: AbortController | undefined;
+  async function doExport(format: "html" | Format = "html", o = out) {
+    if (making) return;
+    if (!album.stops.length && format !== "trailbook") return void say(t("empty"));
+    const stop = (making = new AbortController());
+    exportButton.disabled = moreButton.disabled = true;
     const bar = h("progress", { max: 1, value: 0 });
-    const text = h("p", {}, "");
+    const text = h("p", {}, t("making", { n: 0 }));
     notice.hidden = false;
     notice.className = "notice";
-    notice.replaceChildren(text, bar);
+    notice.replaceChildren(text, bar, ...(format === "html" ? [] : [h("button", { type: "button", onclick: () => stop.abort() }, t("cancel"))]));
+    const progress = (n: number, total: number) => {
+      bar.max = total;
+      bar.value = n;
+      text.textContent = format === "html" ? t("exporting", { n, total }) : t(format === "mp4" ? "makingFilm" : "making", { n: Math.floor((n / total) * 100) });
+    };
     try {
-      // Finish lookups first, so the page has the same place information as the app.
-      while (pending.size && !gone) await new Promise((r) => setTimeout(r, 300));
+      // Finish lookups first, so the file has the same place information as the app.
+      while (pending.size && !gone) {
+        stop.signal.throwIfAborted();
+        await new Promise((r) => setTimeout(r, 300));
+      }
       const s = story();
-      const blob = await exportPage(album, s, o, (n, total) => {
-        bar.max = total;
-        bar.value = n;
-        text.textContent = t("exporting", { n, total });
-      });
-      const name = fileName(s.title);
+      const { blob, common } = format === "html" ? { blob: await exportPage(album, s, o, progress), common: true } : await makeFormat(format, album, s, progress, stop.signal);
+      if (gone) return;
+      const name = fileName(s.title, format);
       const url = URL.createObjectURL(blob);
       const a = h("a", { href: url, download: name });
       document.body.append(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 120_000);
-      say(t("exported", { name, size: fileSize(blob.size, album.lang) }));
+      say(t(common ? "exported" : "otherFilm", { name, size: fileSize(blob.size, album.lang) }), false, [], shareButton(new File([blob], name, { type: blob.type })));
       return { file: name, bytes: blob.size };
-    } catch {
-      say(t("exportFailed"), true);
+    } catch (e) {
+      const why = (e as Error)?.message;
+      if (stop.signal.aborted) notice.hidden = true;
+      else say(t(format === "html" ? "exportFailed" : why === "noFilm" || why === "tooBig" ? why : "makeFailed"), true);
     } finally {
-      exportButton.disabled = false;
+      making = undefined;
+      exportButton.disabled = moreButton.disabled = false;
     }
   }
+  /** On phones, sharing is the way to put a video or picture into the gallery or a chat. */
+  function shareButton(file: File) {
+    if (!navigator.maxTouchPoints || !navigator.canShare?.({ files: [file] })) return undefined;
+    return h("button", { type: "button", onclick: () => void navigator.share({ files: [file] }).catch(() => {}) }, t("share"));
+  }
+  function chooseFormat() {
+    const box = h("dialog", { class: "formats", "aria-label": t("otherFormats") },
+      h("div", { class: "formats-top" }, h("h2", {}, t("otherFormats")), h("button", { type: "button", onclick: () => box.close() }, t("close"))),
+      ...FORMATS.map((f) => h("button", { type: "button", class: "format", "data-format": f.id, onclick: () => (box.close(), void doExport(f.id)) }, h("strong", {}, t(f.name)), h("span", {}, t(f.hint)))));
+    box.addEventListener("click", (e) => e.target === box && box.close());
+    box.addEventListener("close", () => box.remove());
+    document.body.append(box);
+    box.showModal();
+  }
   const exportButton = h("button", { type: "button", class: "export", onclick: () => void doExport() });
+  const moreButton = h("button", { type: "button", class: "export-more", onclick: chooseFormat });
 
   // ----- Page -----
   function changeLang(l: Lang) {
@@ -488,11 +543,13 @@ function openAlbum(album: Album, files: File[] = []) {
     document.title = `${album.title || t("untitled")} · Trailbook`;
     mapEl.setAttribute("aria-label", t("map"));
     exportButton.replaceChildren(t("export"), size);
+    moreButton.setAttribute("aria-label", t("otherFormats"));
+    moreButton.title = t("otherFormats");
     empty.textContent = t("empty");
     bar.replaceChildren(
       h("button", { type: "button", class: "wordmark", title: t("back"), "aria-label": `Trailbook, ${t("back")}`, onclick: () => void home() }, "Trailbook"),
       langPicker(changeLang),
-      exportButton,
+      h("div", { class: "exports" }, exportButton, moreButton),
     );
     const radio = (id: string, label: string, options: [string, string][], now: string, pick: (v: string) => void) =>
       h("fieldset", {}, h("legend", {}, label), ...options.map(([v, text]) => h("label", { class: "choice" }, h("input", { type: "radio", name: id, value: v, checked: v === now, onchange: () => pick(v) }), h("span", {}, text))));
@@ -515,7 +572,8 @@ function openAlbum(album: Album, files: File[] = []) {
         h("div", {},
           radio("quality", t("quality"), (Object.keys(PRESETS) as Quality[]).map((q) => [q, t(q)]), out.quality, (v) => ((out.quality = v as Quality), void measure())),
           h("label", { class: "choice" }, clips, h("span", {}, t("clips"))),
-          sizeNote),
+          sizeNote,
+          h("button", { type: "button", class: "link", onclick: chooseFormat }, t("otherFormats"))),
       ),
       danger,
     );
@@ -528,6 +586,7 @@ function openAlbum(album: Album, files: File[] = []) {
   onFiles = (f) => void take(f);
   leave = () => {
     gone = true;
+    making?.abort();
     looking?.abort();
     if (importing) importing.stop = true;
     flush();
@@ -557,7 +616,7 @@ function openAlbum(album: Album, files: File[] = []) {
       placeChosen(p);
     },
     save: async (o) => {
-      const done = await doExport({ quality: o.quality ?? out.quality, clips: o.clips ?? out.clips });
+      const done = await doExport(o.format ?? "html", { quality: o.quality ?? out.quality, clips: o.clips ?? out.clips });
       if (!done) throw new Error(notice.textContent ?? "The export did not finish.");
       return done;
     },
@@ -602,7 +661,9 @@ addEventListener("drop", (e) => {
   const files = [...(e.dataTransfer?.files ?? [])];
   if (!files.length) return;
   e.preventDefault();
-  onFiles(files);
+  const album = files.find(isAlbumFile);
+  if (album) void (leave ? home() : Promise.resolve()).then(() => openFile(album));
+  else onFiles(files);
 });
 
 setLang(lang);

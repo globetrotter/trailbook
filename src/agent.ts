@@ -1,4 +1,5 @@
 import type { Quality } from "./exporter";
+import { FORMATS, type Format } from "./formats";
 import { searchPlaces } from "./lookup";
 import { type Album, LANGS, type Lang, type OwnQuiz, type Story } from "./types";
 
@@ -12,7 +13,7 @@ export interface OpenAlbum {
   read(): { album: Album; story: Story; busy: boolean; message?: string };
   edit(c: Changes): void;
   place(photoIds: string[], at: { lat: number; lon: number }): void;
-  save(o: { quality?: Quality; clips?: boolean }): Promise<{ file: string; bytes: number }>;
+  save(o: { format?: "html" | Format; quality?: Quality; clips?: boolean }): Promise<{ file: string; bytes: number }>;
 }
 let open: OpenAlbum | undefined;
 export const setOpenAlbum = (a?: OpenAlbum) => (open = a);
@@ -87,11 +88,13 @@ async function place(c: Input) {
   return { placed: ids.length, at: at.label || `${at.lat}, ${at.lon}`, note: "Stops may have new numbers now. Read the status again." };
 }
 
+const KINDS = ["html", ...FORMATS.map((f) => f.id)];
 function save(c: Input = {}) {
   if (c.quality !== undefined && !["small", "medium", "large"].includes(c.quality)) throw new Error("quality must be small, medium or large.");
+  if (c.format !== undefined && !KINDS.includes(c.format)) throw new Error(`format must be one of ${KINDS.join(", ")}.`);
   const page = current();
   if (page.read().busy) throw new Error("The album is still being prepared. Wait until busy is false in the status.");
-  return page.save({ quality: c.quality, clips: c.clips });
+  return page.save({ format: c.format, quality: c.quality, clips: c.clips });
 }
 
 const str = (description: string) => ({ type: "string", description });
@@ -131,10 +134,11 @@ const tools = [
   },
   {
     name: "export_album",
-    description: "Save the finished album as one HTML file in the browser's downloads folder. The file contains the photos and where they were taken. Let the owner decide who gets it.",
+    description: "Save the finished album as one file in the browser's downloads folder: an HTML page, or another format. The file contains the photos and where they were taken. Let the owner decide who gets it.",
     inputSchema: { type: "object", properties: {
-      quality: { type: "string", enum: ["small", "medium", "large"], description: "Photo size: small for sending, medium by default, large for big screens" },
-      clips: { type: "boolean", description: "Include video clips; true by default" },
+      format: { type: "string", enum: KINDS, description: "html by default. pdf is a photo book, mp4 a short video, jpg one picture to share, trailbook a copy that can be opened and edited again, gpx and kml only the route" },
+      quality: { type: "string", enum: ["small", "medium", "large"], description: "Photo size in the html: small for sending, medium by default, large for big screens" },
+      clips: { type: "boolean", description: "Include video clips in the html; true by default" },
     } },
     execute: save,
   },

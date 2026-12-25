@@ -12,12 +12,15 @@ const USAGE = `Usage: node scripts/album.mjs <folder or files> [options]
 
 Without --out it only reads the photos and prints what it found, as JSON.
 
-  --out album.html     write the finished album to this file
+  --out album.html     write the finished album to this file. The ending chooses the format:
+                       .html page, .pdf photo book, .mp4 short video, .jpg share image,
+                       .trailbook copy that can be opened and edited again, .gpx or .kml route.
+                       Repeat --out for several files.
   --edits edits.json   title, places and texts to put in (see below)
   --title "Rome"       title of the album
   --lang en|de|hu      language of the album (default en)
-  --quality small|medium|large   photo size (default medium)
-  --no-clips           leave video clips out
+  --quality small|medium|large   photo size in the .html (default medium)
+  --no-clips           leave video clips out of the .html
 
 edits.json, every part optional:
 {
@@ -37,7 +40,7 @@ const stop = (why) => {
 let args;
 try {
   args = parseArgs({ allowPositionals: true, options: {
-    out: { type: "string" }, edits: { type: "string" }, title: { type: "string" }, lang: { type: "string", default: "en" },
+    out: { type: "string", multiple: true }, edits: { type: "string" }, title: { type: "string" }, lang: { type: "string", default: "en" },
     quality: { type: "string", default: "medium" }, "no-clips": { type: "boolean" }, help: { type: "boolean", short: "h" },
   } });
 } catch (e) {
@@ -51,7 +54,9 @@ if (o.help) {
 if (!positionals.length) stop(USAGE);
 if (!["en", "de", "hu"].includes(o.lang)) stop("--lang must be en, de or hu.");
 if (!["small", "medium", "large"].includes(o.quality)) stop("--quality must be small, medium or large.");
-if (o.out && !/\.html?$/i.test(o.out)) stop("--out must end in .html.");
+const FORMATS = ["html", "pdf", "mp4", "jpg", "trailbook", "gpx", "kml"];
+const formatOf = (file) => file.toLowerCase().replace(/\.htm$/, ".html").replace(/\.jpeg$/, ".jpg").split(".").pop();
+for (const f of o.out ?? []) if (!f.includes(".") || !FORMATS.includes(formatOf(f))) stop(`--out must end in ${FORMATS.map((x) => `.${x}`).join(", ")}.`);
 
 const PHOTO = /\.(jpe?g|png|webp|hei[cf]|mp4|m4v|webm|mov)$/i;
 const files = positionals.flatMap((p) => {
@@ -141,13 +146,18 @@ try {
   now = await settled();
   const report = { title: now.title, language: now.language, dates: now.dates, stops: await details(now), withoutPlace: now.withoutPlace };
   if (skipped) report.skipped = skipped;
-  if (o.out) {
+  if (o.out?.length) {
     if (!now.stops.length) throw new Error(`No photo has a place, so there is no album to write. Give the places under "places" in --edits: ${now.withoutPlace.join(", ")}`);
     console.error("Writing the album.");
-    const [download, saved] = await Promise.all([page.waitForEvent("download", { timeout: 0 }), ask("save", { quality: o.quality, clips: !o["no-clips"] })]);
-    await download.saveAs(resolve(o.out));
-    report.file = resolve(o.out);
-    report.bytes = saved.bytes;
+    report.files = [];
+    for (const out of o.out) {
+      // If saving fails, no download ever comes, so don't wait for one then.
+      const download = page.waitForEvent("download", { timeout: 0 });
+      download.catch(() => {});
+      const saved = await ask("save", { format: formatOf(out), quality: o.quality, clips: !o["no-clips"] });
+      await (await download).saveAs(resolve(out));
+      report.files.push({ file: resolve(out), bytes: saved.bytes });
+    }
   }
   console.log(JSON.stringify(report, null, 2));
 } catch (e) {
