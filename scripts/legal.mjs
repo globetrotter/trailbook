@@ -72,10 +72,10 @@ const texts = {
     phone: "Telefon",
     body: (who) => `
 <h3>Das Wichtigste</h3>
-<p>Deine Fotos und Videos werden nicht hochgeladen. Trailbook liest und verkleinert sie in deinem Browser und speichert deine Alben nur auf deinem Gerät. Es gibt keine Konten, keine Werbung, keine Analyse und keine Cookies.</p>
+<p>Deine Fotos und Videos werden nicht hochgeladen. Trailbook liest und verkleinert sie in deinem Browser und speichert deine Alben nur auf deinem Gerät. Es gibt keine Konten, keine Werbung, kein Tracking und keine Cookies.</p>
 <h3>Wer verantwortlich ist</h3>${who}
 <h3>Aufruf der Website</h3>
-<p>Beim Aufruf überträgt dein Browser deine IP-Adresse, den Zeitpunkt, die abgerufene Adresse, die zuvor besuchte Seite sowie Angaben zu Browser und Betriebssystem. Das ist nötig, um die Seite auszuliefern. Der Webserver schreibt diese Angaben in Zugriffsprotokolle, die IP-Adresse dabei nur gekürzt. Sie dienen dazu, Fehler und Angriffe zu erkennen, und werden nach höchstens sieben Tagen gelöscht. Davon unabhängig kann der Hosting-Anbieter die vollständige IP-Adresse zur Abwehr von Angriffen in eigenen Protokollen bis zu sieben Tage speichern.</p>
+<p>Beim Aufruf überträgt dein Browser deine IP-Adresse, den Zeitpunkt, die abgerufene Adresse, die zuvor besuchte Seite sowie Angaben zu Browser und Betriebssystem. Das ist nötig, um die Seite auszuliefern. Der Webserver schreibt diese Angaben in Zugriffsprotokolle, die IP-Adresse dabei nur gekürzt. Sie dienen dazu, Fehler und Angriffe zu erkennen, und werden nach höchstens sieben Tagen gelöscht. Aus ihnen entsteht außerdem eine zusammengefasste Statistik, zum Beispiel über die Zahl der Besuche und die abgerufenen Seiten. Sie kann gekürzte IP-Adressen enthalten, aber keine vollständigen, ist passwortgeschützt und bleibt auch nach dem Löschen der Protokolle erhalten. Davon unabhängig kann der Hosting-Anbieter die vollständige IP-Adresse zur Abwehr von Angriffen in eigenen Protokollen bis zu sieben Tage speichern.</p>
 <p>Die Website liegt bei ALL-INKL.COM – Neue Medien Münnich, Hauptstraße 68, 02742 Friedersdorf, Deutschland (${links.hoster}). Der Anbieter verarbeitet die Daten in meinem Auftrag nach Art. 28 DSGVO.</p>
 <h3>Ortsnamen, Ortssuche und Sehenswertes</h3>
 <p>Für jede Station deines Albums schickt dein Browser deren ungefähre Position und die Albumsprache an diesen Server. Suchst du nach einem Ort, schickt er deinen Suchtext. Der Server fragt damit Nominatim (OpenStreetMap Foundation, Vereinigtes Königreich) und Wikipedia (Wikimedia Foundation, USA). Diese Dienste sehen die Position oder den Suchtext, aber nicht deine IP-Adresse, denn die Anfrage kommt vom Server.</p>
@@ -90,7 +90,7 @@ const texts = {
 <h3>Kontakt per E-Mail</h3>
 <p>Schreibst du mir, verwende ich deine Angaben nur, um dir zu antworten, und lösche sie, wenn die Sache erledigt ist und keine gesetzliche Pflicht zur Aufbewahrung besteht.</p>
 <h3>Rechtsgrundlage</h3>
-<p>Grundlage der Verarbeitung ist mein berechtigtes Interesse nach Art. 6 Abs. 1 Buchst. f DSGVO: eine sichere, funktionierende Website mit den Ortsnamen, Hinweisen und Karten bereitzustellen, die du mit dem Anlegen eines Albums nutzen möchtest, und Nachrichten zu beantworten. Du musst keine Daten angeben. Ohne die Übertragung funktionieren aber Website, Karte und Ortsnamen nicht. Eine automatisierte Entscheidungsfindung oder ein Profiling findet nicht statt.</p>
+<p>Grundlage der Verarbeitung ist mein berechtigtes Interesse nach Art. 6 Abs. 1 Buchst. f DSGVO: eine sichere, funktionierende Website mit den Ortsnamen, Hinweisen und Karten bereitzustellen, die du mit dem Anlegen eines Albums nutzen möchtest, ihre Nutzung in Zahlen zu überblicken und Nachrichten zu beantworten. Du musst keine Daten angeben. Ohne die Übertragung funktionieren aber Website, Karte und Ortsnamen nicht. Eine automatisierte Entscheidungsfindung oder ein Profiling findet nicht statt.</p>
 <h3>Deine Rechte</h3>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 20 DSGVO). Eine Nachricht an die Adresse oben genügt. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel an deinem Wohnort oder an meinem.</p>
 <p><strong>Widerspruchsrecht: Du kannst der Verarbeitung, die auf meinem berechtigten Interesse beruht, jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben (Art. 21 DSGVO).</strong></p>`,
@@ -100,10 +100,10 @@ const texts = {
     phone: "Phone",
     body: (who) => `
 <h3>In short</h3>
-<p>Your photos and videos are not uploaded. Trailbook reads and shrinks them in your browser and keeps your albums only on your device. There are no accounts, no advertising, no analytics and no cookies.</p>
+<p>Your photos and videos are not uploaded. Trailbook reads and shrinks them in your browser and keeps your albums only on your device. There are no accounts, no advertising, no tracking and no cookies.</p>
 <h3>Who is responsible</h3>${who}
 <h3>Visiting the website</h3>
-<p>When you open the site, your browser sends your IP address, the time, the address requested, the page you came from, and details of your browser and operating system. This is needed to deliver the page. The web server writes these details to access logs, with the IP address shortened. The logs help to notice faults and attacks and are deleted after seven days at most. Separately, to fend off attacks, the hosting provider may keep the full IP address in its own logs for up to seven days.</p>
+<p>When you open the site, your browser sends your IP address, the time, the address requested, the page you came from, and details of your browser and operating system. This is needed to deliver the page. The web server writes these details to access logs, with the IP address shortened. The logs help to notice faults and attacks and are deleted after seven days at most. They are also summed up in statistics, such as the number of visits and the pages requested. These can contain shortened IP addresses but no full ones, are protected by a password and remain after the logs are deleted. Separately, to fend off attacks, the hosting provider may keep the full IP address in its own logs for up to seven days.</p>
 <p>The site is hosted by ALL-INKL.COM – Neue Medien Münnich, Hauptstraße 68, 02742 Friedersdorf, Germany (${links.hoster}), which processes the data on my behalf under Art. 28 GDPR.</p>
 <h3>Place names, place search and highlights</h3>
 <p>For each stop in your album, your browser sends its approximate position and the album language to this server. If you search for a place, it sends your search text. The server uses them to ask Nominatim (OpenStreetMap Foundation, United Kingdom) and Wikipedia (Wikimedia Foundation, USA). These services see the position or the search text but not your IP address, because the request comes from the server.</p>
@@ -118,7 +118,7 @@ const texts = {
 <h3>Contact by email</h3>
 <p>If you write to me, I use your details only to reply, and delete them once the matter is settled and no law requires me to keep them.</p>
 <h3>Legal basis</h3>
-<p>The legal basis is my legitimate interest under Art. 6(1)(f) GDPR: providing a secure, working website with the place names, highlights and maps you want to use when you create an album, and answering messages. You don't have to provide any data, but the site, the map and the place names don't work without these transfers. There is no automated decision-making or profiling.</p>
+<p>The legal basis is my legitimate interest under Art. 6(1)(f) GDPR: providing a secure, working website with the place names, highlights and maps you want to use when you create an album, seeing in numbers how much the site is used, and answering messages. You don't have to provide any data, but the site, the map and the place names don't work without these transfers. There is no automated decision-making or profiling.</p>
 <h3>Your rights</h3>
 <p>You have the right to access, rectification, erasure, restriction of processing and data portability (Art. 15 to 20 GDPR). A message to the address above is enough. You can also complain to a data protection authority, for example where you live or where I live.</p>
 <p><strong>Right to object: you can object at any time, on grounds relating to your particular situation, to processing based on my legitimate interest (Art. 21 GDPR).</strong></p>`,
@@ -128,10 +128,10 @@ const texts = {
     phone: "Telefon",
     body: (who) => `
 <h3>Röviden</h3>
-<p>A fotóidat és videóidat nem töltjük fel. A Trailbook a böngésződben olvassa be és kicsinyíti le őket, az albumaidat pedig csak a saját eszközödön tárolja. Nincs felhasználói fiók, reklám, látogatottságmérés és süti.</p>
+<p>A fotóidat és videóidat nem töltjük fel. A Trailbook a böngésződben olvassa be és kicsinyíti le őket, az albumaidat pedig csak a saját eszközödön tárolja. Nincs felhasználói fiók, reklám, nyomkövetés és süti.</p>
 <h3>Az adatkezelő</h3>${who}
 <h3>Az oldal megnyitása</h3>
-<p>Az oldal megnyitásakor a böngésződ elküldi az IP-címedet, az időpontot, a kért címet, az előzőleg meglátogatott oldalt, valamint a böngésző és az operációs rendszer adatait. Ez az oldal kiszolgálásához szükséges. A webszerver ezeket hozzáférési naplókba írja, az IP-címet csak rövidítve. A naplók a hibák és támadások felismerését szolgálják, és legfeljebb hét nap után törlődnek. Ettől függetlenül a tárhelyszolgáltató a támadások elhárítására a teljes IP-címet a saját naplóiban legfeljebb hét napig tárolhatja.</p>
+<p>Az oldal megnyitásakor a böngésződ elküldi az IP-címedet, az időpontot, a kért címet, az előzőleg meglátogatott oldalt, valamint a böngésző és az operációs rendszer adatait. Ez az oldal kiszolgálásához szükséges. A webszerver ezeket hozzáférési naplókba írja, az IP-címet csak rövidítve. A naplók a hibák és támadások felismerését szolgálják, és legfeljebb hét nap után törlődnek. Összesített statisztika is készül belőlük, például a látogatások számáról és a lekért oldalakról. Ebben rövidített IP-címek szerepelhetnek, teljesek nem. A statisztika jelszóval védett, és a naplók törlése után is megmarad. Ettől függetlenül a tárhelyszolgáltató a támadások elhárítására a teljes IP-címet a saját naplóiban legfeljebb hét napig tárolhatja.</p>
 <p>A tárhelyszolgáltató az ALL-INKL.COM – Neue Medien Münnich, Hauptstraße 68, 02742 Friedersdorf, Németország (${links.hoster}), amely a GDPR 28. cikke alapján, a megbízásomból kezeli az adatokat.</p>
 <h3>Helynevek, helykeresés és látnivalók</h3>
 <p>A böngésződ az album minden megállójának hozzávetőleges helyét és az album nyelvét elküldi ennek a szervernek. Ha helyet keresel, a keresett szöveget küldi el. A szerver ezekkel kérdezi le a Nominatimot (OpenStreetMap Foundation, Egyesült Királyság) és a Wikipédiát (Wikimedia Foundation, USA). Ezek a szolgáltatások a helyet vagy a keresett szöveget látják, az IP-címedet nem, mert a kérés a szervertől érkezik.</p>
@@ -146,7 +146,7 @@ const texts = {
 <h3>Kapcsolat e-mailben</h3>
 <p>Ha írsz nekem, az adataidat csak a válaszadáshoz használom, és törlöm, amint az ügy lezárult, és jogszabály nem írja elő a megőrzésüket.</p>
 <h3>Jogalap</h3>
-<p>Az adatkezelés jogalapja a jogos érdekem a GDPR 6. cikk (1) bekezdés f) pontja szerint: biztonságos, működő weboldal nyújtása azokkal a helynevekkel, látnivalókkal és térképekkel, amelyeket az album készítésekor használni szeretnél, valamint az üzenetek megválaszolása. Nem kötelező adatot megadnod, de ezek nélkül az oldal, a térkép és a helynevek nem működnek. Automatizált döntéshozatal és profilalkotás nem történik.</p>
+<p>Az adatkezelés jogalapja a jogos érdekem a GDPR 6. cikk (1) bekezdés f) pontja szerint: biztonságos, működő weboldal nyújtása azokkal a helynevekkel, látnivalókkal és térképekkel, amelyeket az album készítésekor használni szeretnél, az oldal használatának számszerű áttekintése, valamint az üzenetek megválaszolása. Nem kötelező adatot megadnod, de ezek nélkül az oldal, a térkép és a helynevek nem működnek. Automatizált döntéshozatal és profilalkotás nem történik.</p>
 <h3>A jogaid</h3>
 <p>Jogod van a hozzáféréshez, a helyesbítéshez, a törléshez, az adatkezelés korlátozásához és az adathordozhatósághoz (a GDPR 15–20. cikke). Ehhez elég egy üzenet a fenti címre. Panaszt is tehetsz egy adatvédelmi hatóságnál, például a saját lakóhelyeden vagy az enyémen.</p>
 <p><strong>Tiltakozási jog: a saját helyzeteddel kapcsolatos okból bármikor tiltakozhatsz a jogos érdekemen alapuló adatkezelés ellen (GDPR 21. cikk).</strong></p>`,
