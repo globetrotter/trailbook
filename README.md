@@ -2,6 +2,8 @@
 
 Turn the photos of a trip into a story on a map, and share it as one HTML file that anyone can open.
 
+**Trailbook is live at [trailbook.tothgati.de](https://trailbook.tothgati.de).** Make and export your own album in the browser, with nothing to install.
+
 ![An exported album: the cover with title and photos](docs/cover.jpg)
 
 ![A stop in the story, with its photos and the route on the map beside it](docs/stop.jpg)
@@ -22,7 +24,7 @@ Turn the photos of a trip into a story on a map, and share it as one HTML file t
 
 **Your photos stay in your browser.** Only the position of a stop, or a search you type, is sent out to look up places. An exported file does contain your photos and the positions of your stops, so share it with that in mind. A Trailbook file even holds the exact place of every photo.
 
-## Run it
+## Run it yourself
 
 You need [Node](https://nodejs.org) 22.12 or newer.
 
