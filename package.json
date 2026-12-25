@@ -1,6 +1,6 @@
 {
   "name": "trailbook",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Turn a trip’s photos into a mapped story you can export as one HTML file",
   "scripts": {
     "dev": "npm run build:viewer && vite",
@@ -9,7 +9,8 @@
     "start": "node dist/trailbook.mjs",
     "check": "tsc --noEmit",
     "test": "vitest run",
-    "demo-files": "node scripts/make-demo.mjs"
+    "demo-files": "node scripts/make-demo.mjs",
+    "build:web": "npm run build && node scripts/build-web.mjs"
   },
   "keywords": [],
   "author": "globetrotter",

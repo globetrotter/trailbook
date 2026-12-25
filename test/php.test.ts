@@ -1,0 +1,102 @@
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { type Server, createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { handleApi } from "../server/api";
+
+// The PHP lookups must answer exactly like the TypeScript ones.
+const asked: { url: URL; agent: string }[] = [];
+const long = (s: string) => `${s} – egy elég hosszú bevezető ahhoz, hogy megjelenjen a történetben.`;
+function upstream(u: URL): unknown {
+  const q = u.searchParams;
+  if (u.pathname === "/geo/search") return [{ display_name: "Nápoly, Olaszország", lat: "40.8358846", lon: "14.2487679" }];
+  if (u.pathname === "/geo/reverse") {
+    if (q.get("lat") === "0.5") return { error: "Unable to geocode" };
+    if (q.get("lat") === "41.9") return { address: { quarter: "Trastevere", suburb: "Municipio Roma I", city: "Róma", country: "Olaszország" } };
+    return q.get("zoom") === "16" ? { address: { hamlet: "Masseria Curato", town: "Pompei", country: "Italien" } } : { address: { town: "Pompei", country: "Italien" } };
+  }
+  if (q.get("titles")) return { query: { pages: [{ title: "Vezúv", extract: long("A Vezúv vulkán"), fullurl: "https://hu.wikipedia.org/wiki/Vez%C3%BAv" }, { title: "Rövid", extract: "x" }] } };
+  if (u.pathname.startsWith("/en/") && q.get("prop") === "langlinks") return { query: { pages: [{ title: "Vesuvius", langlinks: [{ title: "Vezúv" }] }] } };
+  if (u.pathname.startsWith("/hu/")) return { query: { pages: [{ title: "Colosseum", extract: long("A Colosseum"), pageviews: { a: 5, b: null }, coordinates: [{ dist: 12.5 }], fullurl: "https://hu.wikipedia.org/wiki/Colosseum" }] } };
+  return { query: { pages: ["Alley", "Cathedral", "Bridge"].map((title, i) => ({ title, extract: long(title), pageviews: { a: [3, 9000, 200][i] }, fullurl: `https://en.wikipedia.org/wiki/${title}` })) } };
+}
+
+const hasPhp = spawnSync("php", ["-r", "exit(extension_loaded('curl') ? 0 : 1);"]).status === 0;
+describe.skipIf(!hasPhp)("lookups in PHP", () => {
+  let mock: Server;
+  let php: ChildProcess;
+  let dir: string;
+  let base: string;
+  let env: Record<string, string>;
+  beforeAll(async () => {
+    mock = createServer((req, res) => {
+      const url = new URL(req.url!, "http://x");
+      asked.push({ url, agent: req.headers["user-agent"] ?? "" });
+      if (url.searchParams.get("q") === "tele") res.statusCode = 429;
+      if (url.searchParams.get("q") === "kaputt") res.statusCode = 500;
+      res.end(JSON.stringify(upstream(url)));
+    });
+    await new Promise<void>((ok) => mock.listen(0, "127.0.0.1", ok));
+    const up = `http://127.0.0.1:${(mock.address() as AddressInfo).port}`;
+    env = { NOMINATIM_URL: `${up}/geo`, WIKIPEDIA_URL: `${up}/{lang}` };
+    dir = mkdtempSync(join(tmpdir(), "trailbook-"));
+    cpSync("web/api", dir, { recursive: true });
+    const port = 20000 + (process.pid % 20000);
+    base = `http://127.0.0.1:${port}`;
+    php = spawn("php", ["-S", `127.0.0.1:${port}`, join(dir, "index.php")], { env: { ...process.env, ...env, NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1" }, stdio: "ignore" });
+    for (let i = 0; i < 50; i++) {
+      if (await fetch(base).then(() => true, () => false)) break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  });
+  afterAll(() => {
+    php?.kill();
+    mock?.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("answers like the TypeScript server", { timeout: 30_000 }, async () => {
+    for (const path of [
+      "/api/reverse?lat=41.9&lon=12.5&lang=hu",
+      "/api/reverse?lat=40.75&lon=14.48&lang=de",
+      "/api/reverse?lat=0.5&lon=0.5&lang=en",
+      "/api/search?q=N%C3%A1poly&lang=hu",
+      "/api/search?q=tele&lang=hu",
+      "/api/search?q=kaputt&lang=hu",
+      "/api/highlights?lat=41.9&lon=12.5&lang=en",
+      "/api/highlights?lat=41.9&lon=12.5&lang=hu",
+      "/api/highlights?lat=91&lon=12.5&lang=hu",
+      "/api/highlights?lat=41.9&lon=12.5&lang=fr",
+      "/api/search?q=&lang=en",
+      "/api/other?lang=en",
+    ]) {
+      asked.length = 0;
+      const a = await handleApi(new Request(`http://x${path}`), env, fetch);
+      const wanted = asked.splice(0).map((x) => [...x.url.searchParams].sort().join("&"));
+      const b = await fetch(base + path);
+      expect({ status: b.status, body: await b.json() }, path).toEqual({ status: a.status, body: await a.json() });
+      expect(asked.map((x) => [...x.url.searchParams].sort().join("&")), path).toEqual(wanted);
+      for (const x of asked) expect(x.agent).toMatch(/^Trailbook\//);
+    }
+  });
+  it("remembers answers and turns other websites away", async () => {
+    asked.length = 0;
+    expect((await fetch(`${base}/api/reverse?lat=41.9&lon=12.5&lang=hu`)).status).toBe(200);
+    expect(asked).toHaveLength(0);
+    // fetch may not set Sec-Fetch-Site itself, so ask with curl.
+    const r = spawnSync("curl", ["-s", "--noproxy", "*", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Sec-Fetch-Site: cross-site", `${base}/api/search?q=a&lang=en`]);
+    expect(r.stdout.toString()).toBe("403");
+  });
+  it("keeps one second between requests to Nominatim, also when several arrive at once", { timeout: 20_000 }, async () => {
+    const at: number[] = [];
+    const watch = () => at.push(Date.now());
+    mock.on("request", watch);
+    await Promise.all(["x1", "x2", "x3"].map((q) => fetch(`${base}/api/search?q=${q}&lang=en`)));
+    mock.off("request", watch);
+    expect(at).toHaveLength(3);
+    for (const i of [1, 2]) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(1000);
+  });
+});

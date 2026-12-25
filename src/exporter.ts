@@ -18,7 +18,7 @@ let shell: Promise<{ js: string; css: string }> | undefined;
 const getShell = () =>
   (shell ??= Promise.all(
     ["js", "css"].map(async (x) => {
-      const r = await fetch(`/export/viewer.${x}`);
+      const r = await fetch(`/export/viewer.${x}`, { cache: "no-cache" });
       if (!r.ok) throw new Error("viewer");
       return r.text();
     }),

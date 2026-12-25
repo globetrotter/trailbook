@@ -36,17 +36,35 @@ You need [Node](https://nodejs.org) 22.12 or newer.
 
 Settings are environment variables: `PORT`, `CONTACT` (an address or URL sent to the lookup services so they can reach you), `LOOKUPS=off` (stops all lookups), `NOMINATIM_URL` and `WIKIPEDIA_URL` (other servers; the second must contain `{lang}`).
 
+## Put it on a web space
+
+Trailbook runs on any web hosting with PHP 8.1 or newer and Apache. `npm run build:web` puts everything to upload into `dist/web`.
+
+GitHub can do the upload after every change to `main`, over encrypted FTP. It needs four [Actions secrets](https://docs.github.com/actions/security-guides/using-secrets-in-github-actions):
+
+| Secret | Value |
+| --- | --- |
+| `FTP_SERVER` | The hosting's FTP server name |
+| `FTP_USERNAME` | An FTP user that can only reach the site's own, empty folder |
+| `FTP_PASSWORD` | That user's password |
+| `SITE_URL` | The address of the site, starting with `https://` |
+
+Without them, the upload is skipped. The upload also stops if the site doesn't ask for a password, so a private copy can't go public by accident. To run a public copy, set the Actions variable `SITE_PUBLIC` to `true`.
+
+On the web space, an optional `api/config.php` can hold the lookup settings, for example `<?php return ["CONTACT" => "https://example.org"];`. Uploads leave it alone.
+
 ## How it is built
 
 - `src/` is the browser app. `story.ts` and `story.css` draw the story in the app and in the exported file, which is why both look the same.
 - `src/quiz.ts` writes the quiz questions.
 - `src/media.worker.ts` reads and shrinks photos. HEIC uses the browser's own support where there is one, otherwise libheif.
-- `server/api.ts` holds the three lookups: `/api/reverse`, `/api/search` and `/api/highlights`. `server/local.ts` serves them together with the app.
+- `server/api.ts` holds the three lookups: `/api/reverse`, `/api/search` and `/api/highlights`. `server/local.ts` serves them together with the app. `web/api/index.php` is the same in PHP, and a test compares the two.
 - `scripts/make-demo.mjs` draws the demo trip in `public/demo`.
 
 ## Before opening it to other people
 
 - The public [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) server allows one request per second for the whole app, not per visitor. A busy site needs another geocoder.
+- A public website may need a legal notice and a privacy policy, depending on where you live. The lookups pass stop positions through your server, whose access log may record them.
 - Albums live in one browser on one device. Clearing the browser's data deletes them, so export what you want to keep.
 
 ## Contributing

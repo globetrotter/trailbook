@@ -7,6 +7,7 @@ import { networkInterfaces } from "node:os";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleApi } from "./api";
+import csp from "./csp.json";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "app");
 const port = Number(process.env.PORT) || 4321;
@@ -15,8 +16,7 @@ const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".heic": "image/heic", ".mp4": "video/mp4", ".mov": "video/quicktime", ".woff2": "font/woff2", ".woff": "font/woff", ".wasm": "application/wasm",
 };
-const CSP =
-  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' blob: data: https://tiles.openfreemap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+const CSP = csp.join("; ");
 
 const answers = new Map<string, string>();
 
