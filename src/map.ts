@@ -19,6 +19,8 @@ export class TripMap {
   private marks = new Map<string, { at: L.LatLng; marker: L.Marker; pin: HTMLElement }>();
   private current?: string;
   private online?: Promise<boolean>;
+  private hint = document.createElement("p");
+  private hiding?: ReturnType<typeof setTimeout>;
 
   constructor(
     private box: HTMLElement,
@@ -37,8 +39,29 @@ export class TripMap {
       if (this.picking) this.opts.onPick?.({ lat: p.lat, lon: p.lng });
     });
     if (opts.backdrop) this.still = L.imageOverlay(opts.backdrop.src, opts.backdrop.bounds, { pane: "tilePane" }).addTo(this.map);
-    new ResizeObserver(() => box.isConnected && this.map.invalidateSize()).observe(box);
+    new ResizeObserver(() => {
+      if (!box.isConnected) return;
+      this.map.invalidateSize();
+      this.fingers();
+    }).observe(box);
+    this.hint.className = "map-hint";
+    this.hint.setAttribute("aria-hidden", "true");
+    box.append(this.hint);
+    box.addEventListener("touchmove", (e) => {
+      if (this.map.dragging.enabled()) return;
+      clearTimeout(this.hiding);
+      this.hint.textContent = this.opts.t("twoFingers");
+      this.hint.classList.toggle("on", e.touches.length === 1);
+      this.hiding = setTimeout(() => this.hint.classList.remove("on"), 900);
+    }, { passive: true });
     void this.drawBase();
+  }
+
+  /** Where the map fills the width of a phone, one finger scrolls the story instead of getting stuck on the map. */
+  private fingers() {
+    const narrow = matchMedia("(hover: none) and (pointer: coarse)").matches && this.box.clientWidth > innerWidth * 0.8;
+    if (narrow) this.map.dragging.disable();
+    else this.map.dragging.enable();
   }
 
   private async drawBase() {

@@ -85,7 +85,10 @@ async function poster(file: File): Promise<Blob> {
   try {
     const loaded = wait("loadeddata");
     v.src = url;
+    // iPhones load a clip only once it plays.
+    void v.play().catch(() => {});
     await loaded;
+    v.pause();
     const moved = wait("seeked");
     v.currentTime = Math.min(0.5, (v.duration || 1) / 3);
     await moved;

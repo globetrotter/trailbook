@@ -23,6 +23,17 @@ const firstLang = (): Lang => {
 let lang = firstLang();
 let t = translator(lang);
 let leave: (() => void) | undefined;
+const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+/** Keeps a phone from locking its screen, which would stop the work half way. */
+async function awake<R>(work: () => Promise<R>): Promise<R> {
+  const lock = navigator.wakeLock?.request("screen").catch(() => undefined);
+  try {
+    return await work();
+  } finally {
+    void lock?.then((l) => l?.release());
+  }
+}
 
 function langPicker(change: (l: Lang) => void) {
   const s = h("select", { id: "lang", "aria-label": t("language"), onchange: () => change(s.value as Lang) }, ...LANGS.map((l) => h("option", { value: l, selected: l === lang }, LANG_NAMES[l])));
@@ -119,7 +130,7 @@ async function home() {
           h("h1", {}, t("tagline")),
           h("p", {}, t("intro")),
           h("div", { class: "actions" }, filePicker("photos", t("choose"), "main", (f) => onFiles(f)), demo),
-          h("p", { class: "hint" }, t("drop")),
+          h("p", { class: "hint" }, t(touch ? "strip" : "drop")),
           reopen,
           opened,
         ),
@@ -384,7 +395,7 @@ function openAlbum(album: Album, files: File[] = []) {
         count(++done);
       }
     };
-    await Promise.all(Array.from({ length: PARALLEL }, worker));
+    await awake(() => Promise.all(Array.from({ length: PARALLEL }, worker)));
     importing = undefined;
     if (gone) return;
     if (full) problems.unshift(t("full"));
@@ -487,7 +498,7 @@ function openAlbum(album: Album, files: File[] = []) {
         await new Promise((r) => setTimeout(r, 300));
       }
       const s = story();
-      const { blob, common } = format === "html" ? { blob: await exportPage(album, s, o, progress), common: true } : await makeFormat(format, album, s, progress, stop.signal);
+      const { blob, common } = await awake(async () => (format === "html" ? { blob: await exportPage(album, s, o, progress), common: true } : makeFormat(format, album, s, progress, stop.signal)));
       if (gone) return;
       const name = fileName(s.title, format);
       const url = URL.createObjectURL(blob);
@@ -547,7 +558,7 @@ function openAlbum(album: Album, files: File[] = []) {
     moreButton.title = t("otherFormats");
     empty.textContent = t("empty");
     bar.replaceChildren(
-      h("button", { type: "button", class: "wordmark", title: t("back"), "aria-label": `Trailbook, ${t("back")}`, onclick: () => void home() }, "Trailbook"),
+      h("button", { type: "button", class: "wordmark", title: t("back"), "aria-label": `Trailbook, ${t("back")}`, onclick: () => void home() }, h("img", { src: "/icon.svg", alt: "", width: 36, height: 36 }), h("span", {}, "Trailbook")),
       langPicker(changeLang),
       h("div", { class: "exports" }, exportButton, moreButton),
     );
