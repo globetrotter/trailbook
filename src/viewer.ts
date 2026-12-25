@@ -7,7 +7,11 @@ import type { Story } from "./types";
 
 // The script inside an exported page. Pictures sit as text further down the file and
 // are decoded only when they come near the screen, so large albums still open.
-const { story, backdrop, home } = JSON.parse(document.getElementById("story")!.textContent!) as { story: Story; backdrop?: Backdrop; home: string };
+const { story, bounds, home } = JSON.parse(document.getElementById("story")!.textContent!) as { story: Story; bounds?: Backdrop["bounds"]; home: string };
+/** Pictures are written as the image tag that a browser without scripts would show. */
+const source = (el: HTMLElement) => /src="([^"]*)"/.exec(el.textContent!)![1];
+const mapPicture = document.getElementById("backdrop");
+const backdrop = mapPicture && bounds ? { src: source(mapPicture), bounds } : undefined;
 const loaded = new Promise<void>((ok) => (document.readyState === "loading" ? addEventListener("DOMContentLoaded", () => ok()) : ok()));
 const urls = new Map<string, Promise<string>>();
 
@@ -19,10 +23,10 @@ function media(id: string, size: string) {
       if (!document.getElementById(key)) await loaded;
       const el = document.getElementById(key);
       if (!el) throw new Error("missing");
-      const raw = atob(el.textContent!.trim());
+      const raw = atob(size === "v" ? el.textContent!.trim() : source(el).split(",")[1]);
       const bytes = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-      const out = URL.createObjectURL(new Blob([bytes], { type: el.dataset.type }));
+      const out = URL.createObjectURL(new Blob([bytes], { type: size === "v" ? el.dataset.type : "image/jpeg" }));
       el.remove();
       return out;
     })();
