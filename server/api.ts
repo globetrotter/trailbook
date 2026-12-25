@@ -53,12 +53,12 @@ export async function handleApi(
     const lang = url.searchParams.get("lang") ?? "";
     if (!LANGS.has(lang)) throw new Bad();
     let body: unknown;
-    if (url.pathname === "/api/reverse") body = await reverse(coords(url), lang as Lang, env, geoFetch);
+    if (url.pathname === "/api/reverse") body = await reverse(coords(url, 4), lang as Lang, env, geoFetch);
     else if (url.pathname === "/api/search") {
       const q = (url.searchParams.get("q") ?? "").trim();
       if (!q || q.length > 200) throw new Bad();
       body = await search(q, lang as Lang, env, geoFetch);
-    } else if (url.pathname === "/api/highlights") body = await highlights(coords(url), lang as Lang, env);
+    } else if (url.pathname === "/api/highlights") body = await highlights(coords(url, 3), lang as Lang, env);
     else return json({ error: "not found" }, 404);
     return json(body, 200, { "cache-control": "public, max-age=2592000" });
   } catch (e) {
@@ -68,13 +68,14 @@ export async function handleApi(
   }
 }
 
-function coords(url: URL) {
+/** Rounded to what a place name (11 m) or an article nearby (110 m) needs. */
+function coords(url: URL, decimals: number) {
   const a = url.searchParams.get("lat");
   const b = url.searchParams.get("lon");
   const lat = Number(a);
   const lon = Number(b);
   if (!a || !b || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Bad();
-  return { lat, lon };
+  return { lat: Number(lat.toFixed(decimals)), lon: Number(lon.toFixed(decimals)) };
 }
 
 const headers = (env: ApiEnv, lang: Lang) => ({

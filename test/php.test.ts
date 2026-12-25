@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { type Server, createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -68,6 +68,8 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
       "/api/search?q=kaputt&lang=hu",
       "/api/highlights?lat=41.9&lon=12.5&lang=en",
       "/api/highlights?lat=41.9&lon=12.5&lang=hu",
+      "/api/reverse?lat=41.90004&lon=12.49996&lang=de",
+      "/api/highlights?lat=41.90049&lon=-12.50049&lang=en",
       "/api/highlights?lat=91&lon=12.5&lang=hu",
       "/api/highlights?lat=41.9&lon=12.5&lang=fr",
       "/api/search?q=&lang=en",
@@ -89,6 +91,36 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
     // fetch may not set Sec-Fetch-Site itself, so ask with curl.
     const r = spawnSync("curl", ["-s", "--noproxy", "*", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Sec-Fetch-Site: cross-site", `${base}/api/search?q=a&lang=en`]);
     expect(r.stdout.toString()).toBe("403");
+  });
+  it("turns people away at once when the queue is full", async () => {
+    const hold = `for ($i = 0; $i < 5; $i++) { $f[$i] = fopen($argv[1] . "/queue$i", "c"); flock($f[$i], LOCK_EX); } echo "held"; fgets(STDIN);`;
+    const holder = spawn("php", ["-r", hold, join(dir, "cache")]);
+    try {
+      await new Promise((r) => holder.stdout.once("data", r));
+      const start = Date.now();
+      expect((await fetch(`${base}/api/search?q=full&lang=en`)).status).toBe(429);
+      expect(Date.now() - start).toBeLessThan(1000);
+    } finally {
+      const gone = new Promise((r) => holder.once("exit", r));
+      holder.stdin.end();
+      await gone;
+    }
+    expect((await fetch(`${base}/api/search?q=full&lang=en`)).status).toBe(200);
+  });
+  it("limits one visitor without storing the address, and still gives remembered answers", async () => {
+    const file = join(dir, "cache", "visitors");
+    const ask = (lat: number) => fetch(`${base}/api/highlights?lat=${lat}&lon=1&lang=en`).then((r) => r.status);
+    expect(await ask(10)).toBe(200);
+    const text = readFileSync(file, "utf8");
+    expect(text).not.toContain("127.0.0.1");
+    const seen = JSON.parse(text);
+    for (const k of Object.keys(seen.counts)) seen.counts[k] = 300;
+    writeFileSync(file, JSON.stringify(seen));
+    const status = await ask(11);
+    // The count starts again when a new window begins.
+    if (Math.floor(Date.now() / 600_000) === seen.window) expect(status).toBe(429);
+    expect(await ask(10)).toBe(200);
+    rmSync(file);
   });
   it("keeps one second between requests to Nominatim, also when several arrive at once", { timeout: 20_000 }, async () => {
     const at: number[] = [];
