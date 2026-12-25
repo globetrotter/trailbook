@@ -1,12 +1,12 @@
 import type { T } from "./i18n";
 import { h } from "./story";
 
-const CODE = "https://github.com/globetrotter/trailbook";
+const HOME = "https://trailbook.tothgati.de/";
 
-/** Where people find Trailbook. The upload puts the site's address into index.html; a copy on someone's own computer points to the source code. */
+/** Where people find Trailbook. The upload puts the site's address into index.html; a copy on someone's own computer, such as one an AI agent runs, points to the public site. */
 export function siteAddress(): string {
   const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? "";
-  return /^https:\/\//.test(url) ? url : CODE;
+  return /^https:\/\//.test(url) ? url : HOME;
 }
 /** The address as people write it. */
 export const shortAddress = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");

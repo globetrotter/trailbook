@@ -241,7 +241,7 @@ describe("the address in shared links", () => {
   };
   it("is the site's own, and never one that only works on this computer", () => {
     expect(at("https://example.org/")).toBe("https://example.org/");
-    for (const x of [`${LOCAL}/`, undefined]) expect(at(x)).toBe("https://github.com/globetrotter/trailbook");
+    for (const x of [`${LOCAL}/`, undefined]) expect(at(x)).toBe("https://trailbook.tothgati.de/");
     expect(shortAddress("https://example.org/")).toBe("example.org");
   });
   it("is filled in where the upload looks for it", () => {
