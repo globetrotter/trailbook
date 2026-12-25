@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { type Server, createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -30,6 +30,7 @@ const hasPhp = spawnSync("php", ["-r", "exit(extension_loaded('curl') ? 0 : 1);"
 describe.skipIf(!hasPhp)("lookups in PHP", () => {
   let mock: Server;
   let php: ChildProcess;
+  let root: string;
   let dir: string;
   let base: string;
   let env: Record<string, string>;
@@ -44,8 +45,10 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
     await new Promise<void>((ok) => mock.listen(0, "127.0.0.1", ok));
     const up = `http://127.0.0.1:${(mock.address() as AddressInfo).port}`;
     env = { NOMINATIM_URL: `${up}/geo`, WIKIPEDIA_URL: `${up}/{lang}` };
-    dir = mkdtempSync(join(tmpdir(), "trailbook-"));
+    root = mkdtempSync(join(tmpdir(), "trailbook-"));
+    dir = join(root, "api");
     cpSync("web/api", dir, { recursive: true });
+    cpSync("web/numbers", join(root, "numbers"), { recursive: true });
     const port = 20000 + (process.pid % 20000);
     base = `http://127.0.0.1:${port}`;
     php = spawn("php", ["-S", `127.0.0.1:${port}`, join(dir, "index.php")], { env: { ...process.env, ...env, NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1" }, stdio: "ignore" });
@@ -57,7 +60,7 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
   afterAll(() => {
     php?.kill();
     mock?.close();
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true });
   });
 
   it("answers like the TypeScript server", { timeout: 30_000 }, async () => {
@@ -93,6 +96,26 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
     // fetch may not set Sec-Fetch-Site itself, so ask with curl.
     const r = spawnSync("curl", ["-s", "--noproxy", "*", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Sec-Fetch-Site: cross-site", "-d", "q=a&lang=en", `${base}/api/search`]);
     expect(r.stdout.toString()).toBe("403");
+  });
+  it("adds up albums and exports, and nothing else", async () => {
+    const count = (body: string) => fetch(`${base}/api/count`, { method: "POST", body: new URLSearchParams(body) }).then((r) => r.status);
+    const file = join(dir, "counts", "counts.json");
+    for (const bad of ["", "event=other", "event=export&format=exe&album=new", "event=export&format=pdf", "event[]=created", "event=export&format[]=pdf&album[]=new"]) expect(await count(bad), bad).toBe(400);
+    expect(existsSync(file)).toBe(false);
+    const good = ["event=created", "event=created", "event=created", "event=export&format=html&album=new", "event=export&format=pdf&album=again", "event=export&format=html&album=earlier"];
+    expect(await Promise.all(good.map(count))).toEqual(good.map(() => 200));
+    const text = readFileSync(file, "utf8");
+    expect(JSON.parse(text)).toEqual({ [new Date().toISOString().slice(0, 7)]: { created: 3, html: 2, finished: 1, pdf: 1, later: 1 } });
+    expect(readFileSync(join(dir, "counts", ".htaccess"), "utf8")).toContain("denied");
+    const page = spawnSync("php", [join(dir, "..", "numbers", "index.php")]).stdout.toString();
+    expect(page).toContain("<dt>Albums created</dt><dd>3</dd>");
+    expect(page).toContain("<dt>Not exported</dt><dd>1 to 2</dd>");
+    expect(page).toContain("<dt>Files exported</dt><dd>3</dd>");
+    // A damaged file is left for a person to look at, not started again from zero.
+    writeFileSync(file, "{");
+    expect(await count("event=created")).toBe(502);
+    expect(readFileSync(file, "utf8")).toBe("{");
+    rmSync(join(dir, "counts"), { recursive: true });
   });
   it("turns people away at once when the queue is full", async () => {
     const hold = `for ($i = 0; $i < 5; $i++) { $f[$i] = fopen($argv[1] . "/queue$i", "c"); flock($f[$i], LOCK_EX); } echo "held"; fgets(STDIN);`;

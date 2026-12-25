@@ -72,6 +72,10 @@ Without them, the upload is skipped. An optional fifth secret, `OPERATOR`, says 
 
 On the web space, an optional `api/config.php` can hold the lookup settings, for example `<?php return ["CONTACT" => "https://example.org"];`. Uploads leave it alone.
 
+### How many albums are made
+
+A copy on a web space adds up anonymous monthly totals: albums created, and files exported by format. The page `/numbers/` shows them. It has no password of its own, so protect that folder in your hosting's settings if the totals are only for you. They are kept in `api/counts`, which uploads leave alone. A copy on your own computer counts nothing.
+
 ## How it is built
 
 - `src/` is the browser app. `story.ts` and `story.css` draw the story in the app and in the exported file, which is why both look the same.

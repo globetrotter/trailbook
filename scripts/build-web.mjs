@@ -12,7 +12,8 @@ const csp = rules.join("; ");
 // The page can also be opened directly, without index.php's headers. A page can't set frame-ancestors for itself.
 const own = rules.filter((r) => !r.startsWith("frame-ancestors")).join("; ");
 const page = readFileSync(`${out}/app.html`, "utf8");
-const secured = page.replace('<meta charset="utf-8" />', `$&\n    <meta http-equiv="Content-Security-Policy" content="${own}" />`);
+// The second line lets the app send its anonymous counts, which only this PHP copy can add up.
+const secured = page.replace('<meta charset="utf-8" />', `$&\n    <meta http-equiv="Content-Security-Policy" content="${own}" />\n    <meta name="trailbook-counts" content="on" />`);
 if (secured === page) throw new Error("no place for the Content-Security-Policy in index.html");
 writeFileSync(`${out}/app.html`, secured);
 writeFileSync(`${out}/index.php`, readFileSync("web/index.php", "utf8").replace("@CSP@", csp));
