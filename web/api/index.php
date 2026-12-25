@@ -1,6 +1,7 @@
 <?php
 // The same three lookups as server/api.ts, for web hosting that runs PHP.
 // test/php.test.ts runs both against the same questions and compares the answers.
+// Only this one also counts albums and exports, for numbers/index.php.
 declare(strict_types=1);
 
 /** Who runs this copy, sent to the lookup services. The build fills in the site's address. */
@@ -16,6 +17,7 @@ const VISITOR_LIMIT = 300;
 const WINDOW_SECONDS = 600;
 const MAX_VISITORS = 5000;
 const MAX_ANSWERS = 20000;
+const FORMATS = ["html", "pdf", "mp4", "jpg", "trailbook", "gpx", "kml"];
 
 class Bad extends Exception {}
 class Busy extends Exception {}
@@ -81,6 +83,40 @@ function countVisitor(): void
     }
     fclose($f);
     if (!$ok) throw new Busy();
+}
+
+/** Which totals one message from the app adds to. */
+function counted(): array
+{
+    $event = $_POST["event"] ?? "";
+    if ($event === "created") return ["created"];
+    $format = $_POST["format"] ?? "";
+    $album = $_POST["album"] ?? "";
+    if ($event !== "export" || !in_array($format, FORMATS, true) || !in_array($album, ["new", "earlier", "again"], true)) throw new Bad();
+    return [$format, ...["new" => ["finished"], "earlier" => ["later"], "again" => []][$album]];
+}
+
+/**
+ * Adds to this month's totals. They are plain sums, with nothing about the visitor or the album.
+ * Unlike the cache they can't be fetched again, so they have their own folder and are never put in a temporary one.
+ */
+function addUp(array $keys): void
+{
+    $dir = __DIR__ . "/counts";
+    if (!is_dir($dir)) @mkdir($dir, 0700);
+    if (!is_file("$dir/.htaccess")) @file_put_contents("$dir/.htaccess", "Require all denied\n");
+    $lock = @fopen("$dir/lock", "c");
+    if (!$lock || !flock($lock, LOCK_EX)) throw new Exception("no counts folder");
+    $file = "$dir/counts.json";
+    $months = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+    // Never start again from zero over a file that can't be read.
+    if (!is_array($months)) throw new Exception("unreadable counts");
+    $month = gmdate("Y-m");
+    foreach ($keys as $k) $months[$month][$k] = ($months[$month][$k] ?? 0) + 1;
+    // Written beside the old file and then swapped in, so a full disk or a crash can't damage the totals.
+    $text = json_encode($months);
+    if (file_put_contents("$file.new", $text) !== strlen($text) || !rename("$file.new", $file)) throw new Exception("counts not saved");
+    fclose($lock);
 }
 
 /** A place in the queue for Nominatim, held until the returned file is closed. */
@@ -237,10 +273,16 @@ function coords(int $decimals): array
 if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST") reply(405, ["error" => "method"]);
 // Other sites must not use this server as their free geocoder.
 if (!in_array($_SERVER["HTTP_SEC_FETCH_SITE"] ?? "none", ["same-origin", "none"], true)) reply(403, ["error" => "forbidden"]);
-if (setting("LOOKUPS") === "off") reply(503, ["error" => "off"]);
+$what = basename((string) parse_url($_SERVER["REQUEST_URI"] ?? "", PHP_URL_PATH));
+if ($what !== "count" && setting("LOOKUPS") === "off") reply(503, ["error" => "off"]);
 
 try {
-    $what = basename((string) parse_url($_SERVER["REQUEST_URI"] ?? "", PHP_URL_PATH));
+    if ($what === "count") {
+        $keys = counted();
+        countVisitor();
+        addUp($keys);
+        reply(200, ["counted" => true]);
+    }
     $lang = $_POST["lang"] ?? "";
     if (!in_array($lang, LANGS, true)) throw new Bad();
     if ($what === "search") {

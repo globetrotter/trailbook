@@ -123,7 +123,7 @@ export const texts = {
     prompt: (site) => `Olvasd el: ${site}/llms.txt, és készíts magyar nyelvű Trailbook-albumot a(z) [mappa] mappában lévő fotóimból. Kérdezz rá azokra a fotókra, amelyeknek nem ismered a helyét, és add át a kész fájlt.`,
     faqTitle: "Kérdések és válaszok",
     faq: [
-      ["Feltöltitek a fotóimat?", "Nem. A böngésződ olvassa be őket, és az album az eszközödön marad. Csak a megállók hozzávetőleges helyét és a keresett helyneveket küldjük el, hogy megtaláljuk a neveket és a látnivalókat. A térkép az OpenFreeMaptől töltődik be."],
+      ["Feltöltitek a fotóimat?", "Nem. A böngésződ olvassa be őket, és az album az eszközödön marad. A megállók hozzávetőleges helyét és a keresett helyneveket küldjük el, hogy megtaláljuk a neveket és a látnivalókat. A térkép az OpenFreeMaptől töltődik be."],
       ["Mennyibe kerül?", "Semmibe, és reklám sincs benne. A Trailbook nyílt forráskódú, MIT-licenccel."],
       ["Milyen fájlokat fogad?", "JPEG-, PNG-, WebP- és HEIC-fotókat, valamint rövid MP4-, WebM- és MOV-klipeket. A 40 MB-nál nagyobb klipek csak képként kerülnek az albumba."],
       ["Miért nincs helye a fotóimnak?", "Vagy a kamera nem mentette el, vagy a telefon törölte a kiválasztáskor. iPhone-on a fotók kiválasztásakor kapcsold be a helyadatot a beállítások (Options) alatt. Androidon gyakran segít, ha a Fájlok alkalmazásból választasz. Kézzel is elhelyezheted őket."],

@@ -1,6 +1,7 @@
 import "./story.css";
 import "./app.css";
 import { offerToAgents, setOpenAlbum } from "./agent";
+import { countCreated, countExport, counting } from "./count";
 import { deleteAlbum, dropMedia, getMedia, listAlbums, putMedia, saveAlbum } from "./db";
 import { FORMATS, type Format, makeFormat } from "./formats";
 import { type ExportOptions, type Quality, PRESETS, estimate, exportPage, fileName } from "./exporter";
@@ -126,7 +127,7 @@ async function home() {
         h("div", { class: "hero-art", "aria-hidden": "true" }, ...["positano.jpg", "colosseum.jpg", "trastevere.jpg"].map((f) => h("img", { src: `/demo/${f}`, alt: "" }))),
       ),
       albums.length > 0 && h("section", { class: "shelf" }, h("h2", {}, t("yourAlbums")), h("div", { class: "books" }, ...albums.map(book))),
-      h("p", { class: "privacy" }, t("privacy")),
+      h("p", { class: "privacy" }, t("privacy"), counting && ` ${t("counted")}`),
     ),
   );
 }
@@ -387,6 +388,7 @@ function openAlbum(album: Album, files: File[] = []) {
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     importing = undefined;
     if (gone) return;
+    if (!before && album.photos.length) countCreated(album);
     if (full) problems.unshift(t("full"));
     notice.hidden = true;
     if (problems.length) say(t("skipped", { n: list.length - repeats - (album.photos.length - before) }), true, problems);
@@ -495,6 +497,7 @@ function openAlbum(album: Album, files: File[] = []) {
       document.body.append(a);
       a.click();
       a.remove();
+      countExport(album, format);
       setTimeout(() => URL.revokeObjectURL(url), 120_000);
       say(t(common ? "exported" : "otherFilm", { name, size: fileSize(blob.size, album.lang) }), false, [], shareButton(new File([blob], name, { type: blob.type })));
       return { file: name, bytes: blob.size };

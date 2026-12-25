@@ -47,11 +47,13 @@ if [[ -n "$others" ]] && ! grep -qx '.trailbook' <<<"$others"; then
 fi
 
 # The entry page goes last, so visitors never get a page whose files are still missing.
-# A .htaccess in the main folder belongs to the hosting's password protection and is never touched.
+# A .htaccess in the main or numbers folder belongs to the hosting's password protection and is never touched.
+# The totals in api/counts exist only on the web space, so nothing here may delete them.
 ftp "
   put -O . dist/web/.trailbook;
-  mirror -R --parallel=4 --no-perms --exclude-glob .htaccess --exclude-glob index.php --exclude-glob app.html --exclude api/ dist/web .;
-  mirror -R --no-perms --exclude cache/ --exclude config.php dist/web/api api;
+  mirror -R --parallel=4 --no-perms --exclude-glob .htaccess --exclude-glob index.php --exclude-glob app.html --exclude api/ --exclude numbers/ dist/web .;
+  mirror -R --no-perms --exclude cache/ --exclude counts/ --exclude config.php dist/web/api api;
+  mirror -R --no-perms --exclude-glob .htaccess dist/web/numbers numbers;
   put -O . dist/web/app.html;
   put -O . dist/web/index.php;
   mirror -R --delete --no-perms dist/web/assets assets;
