@@ -6,6 +6,7 @@ import { LOCAL, PAGES, helpPage, llms, texts } from "../scripts/help.mjs";
 import { imprintPage, privacyPage, readOperator } from "../scripts/legal.mjs";
 import { goodPlace, imageMeta, isHeif, moovMeta, parseOffset, videoMeta } from "../src/meta";
 import { type QuizSource, makeQuiz } from "../src/quiz";
+import { shortAddress, siteAddress } from "../src/share";
 import { buildStops, clock, instant } from "../src/stops";
 import { nameFrom } from "../src/tileplace";
 import type { Photo } from "../src/types";
@@ -228,6 +229,23 @@ describe("legal pages", () => {
   it("refuse incomplete details", () => {
     expect(() => readOperator("Erika Muster\nerika@example.org")).toThrow();
     expect(readOperator("Erika Muster\nMusterweg 1\n12345 Musterstadt\nerika@example.org\n+49 30 123456").phone).toBe("+49 30 123456");
+  });
+});
+
+describe("the address in shared links", () => {
+  const at = (href?: string) => {
+    vi.stubGlobal("document", { querySelector: () => href && { href } });
+    const url = siteAddress();
+    vi.unstubAllGlobals();
+    return url;
+  };
+  it("is the site's own, and never one that only works on this computer", () => {
+    expect(at("https://example.org/")).toBe("https://example.org/");
+    for (const x of [`${LOCAL}/`, undefined]) expect(at(x)).toBe("https://github.com/globetrotter/trailbook");
+    expect(shortAddress("https://example.org/")).toBe("example.org");
+  });
+  it("is filled in where the upload looks for it", () => {
+    expect(readFileSync("index.html", "utf8")).toContain(`<link rel="canonical" href="${LOCAL}/" />`);
   });
 });
 

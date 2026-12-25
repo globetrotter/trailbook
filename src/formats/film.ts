@@ -1,4 +1,5 @@
 import { plural, translator } from "../i18n";
+import { madeWith } from "../share";
 import type { Story, StoryPhoto } from "../types";
 import { TEXT, TITLE, drawCredit, drawPhoto, drawPin, drawRoute, fitText, loadFonts, openPhoto } from "./draw";
 import { SAFFRON, TOMATO, fill, spread, textOn } from "./look";
@@ -247,7 +248,7 @@ export async function makeFilm(story: Story, progress: (n: number, total: number
       const lastScene = scenes.at(-1);
       if (lastScene && time < end + 0.4) await panel(lastScene, lastScene.to - 0.001, 1 - ease((time - end) / 0.4));
       const up = ease((time - end - 0.8) / 0.5);
-      if (up) titleBand(H - 560 * up, 560, [facts[0] ?? "", t("made")].filter(Boolean));
+      if (up) titleBand(H - 560 * up, 560, [facts[0] ?? "", madeWith(t)].filter(Boolean));
       return;
     }
     const k = scenes.findIndex((s) => time < s.to);

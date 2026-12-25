@@ -17,6 +17,7 @@ Turn the photos of a trip into a story on a map, and share it as one HTML file t
 - Asks a quiz question at every stop, written from the facts in the story. You can write your own instead.
 - Lets you edit the title, stop names, notes and highlights.
 - Exports the whole story as one HTML file with photos, clips and quiz inside. Without internet it still shows a picture of the map.
+- Has a share button for the site. Exported albums link back to it, and an album on a website gets its own share button.
 - Makes a PDF photo book, a short upright video, a picture to share, and GPX and KML routes, all in the browser.
 - Saves an album as a Trailbook file, which can be opened and edited again on any device.
 

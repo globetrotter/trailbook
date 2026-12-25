@@ -2,6 +2,8 @@ import { getMedia } from "./db";
 import type { Backdrop } from "./map";
 import { Painter, degrees, frame, line } from "./formats/still";
 import { PARALLEL, shrink } from "./media";
+import { siteAddress } from "./share";
+import { translator } from "./i18n";
 import type { Album, Photo, Story } from "./types";
 
 export type Quality = "small" | "medium" | "large";
@@ -100,15 +102,21 @@ export async function exportPage(album: Album, story: Story, o: ExportOptions, p
   };
   const [map] = await Promise.all([backdrop(story), ...Array.from({ length: PARALLEL }, work)]);
   const data: Story = { ...story, stops: story.stops.map((s) => ({ ...s, pending: false, failed: false, own: undefined, photos: s.photos.map((p) => ({ ...p, clip: inside.has(p.id) })) })) };
-  const json = JSON.stringify({ story: data, backdrop: map }).replace(/</g, "\\u003c");
+  const json = JSON.stringify({ story: data, backdrop: map, home: siteAddress() }).replace(/</g, "\\u003c");
   return new Blob(
     [
-      `<!DOCTYPE html>\n<html lang="${story.lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="generator" content="Trailbook">\n<title>${esc(story.title)}</title>\n<style>${css.replace(/<\/style/gi, "<\\/style")}</style>\n</head>\n<body>\n<main id="page"><h1>${esc(story.title)}</h1></main>\n<script type="application/json" id="story">${json}</script>\n<script>${js.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--")}</script>\n`,
+      `<!DOCTYPE html>\n<html lang="${story.lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="generator" content="Trailbook">\n<title>${esc(story.title)}</title>\n<style>${css.replace(/<\/style/gi, "<\\/style")}</style>\n</head>\n<body>\n<main id="page"><h1>${esc(story.title)}</h1>${madeWith(story)}</main>\n<script type="application/json" id="story">${json}</script>\n<script>${js.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--")}</script>\n`,
       ...parts,
       "</body>\n</html>\n",
     ],
     { type: "text/html" },
   );
+}
+
+/** Also seen where scripts don't run, such as in the preview that iPhones show of a received file. */
+function madeWith(story: Story) {
+  const t = translator(story.lang);
+  return `<footer class="made"><p>${esc(t("made"))}</p><a href="${esc(siteAddress())}">${esc(t("makeOwn"))}</a></footer>`;
 }
 
 export function fileName(title: string, ending = "html") {

@@ -1,4 +1,5 @@
 import { plural, translator } from "../i18n";
+import { madeWith } from "../share";
 import type { Story } from "../types";
 import { TEXT, TITLE, drawCredit, drawPhoto, drawPin, drawRoute, fitText, loadFonts, openPhoto } from "./draw";
 import { SAFFRON, TOMATO, spread } from "./look";
@@ -69,8 +70,10 @@ export async function makePicture(story: Story, progress: (n: number, total: num
   for (let i = path.length - 1; i >= 0; i--) drawPin(g, path[i], i, r);
   g.restore();
   if (map) drawCredit(g, W, H, 17, "right");
-  g.font = `800 24px ${TEXT}`;
-  const made = t("made");
+  // Smaller with a long address, so the map's credit on the right stays readable.
+  const label = fitText(g, madeWith(t), (s) => `800 ${s}px ${TEXT}`, 24, 14, W - 530, 1);
+  const made = label.lines[0];
+  g.font = `800 ${label.size}px ${TEXT}`;
   g.fillStyle = SAFFRON;
   g.fillRect(0, H - 48, g.measureText(made).width + 40, 48);
   g.fillStyle = "#2f0d36";

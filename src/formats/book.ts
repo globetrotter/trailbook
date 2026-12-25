@@ -7,6 +7,7 @@ import yesevaExt from "@fontsource/yeseva-one/files/yeseva-one-latin-ext-400-nor
 import { getMedia } from "../db";
 import { plural, translator } from "../i18n";
 import { PARALLEL, shrink } from "../media";
+import { madeWith, siteAddress } from "../share";
 import type { Story, StoryPhoto } from "../types";
 import { type Face, type Font, readFont, runs, wrap } from "./font";
 import { type Box, CREAM, INK, ROUTE, TOMATO, crop, fill, spread, textOn } from "./look";
@@ -108,6 +109,7 @@ export async function makeBook(story: Story, progress: (n: number, total: number
     }
   };
   const link = (pg: Page, x: number, y: number, w: number, h: number, to: string) => pg.links.push(`<</Type/Annot/Subtype/Link/Border[0 0 0]/Rect[${num(x)} ${num(H - y - h)} ${num(x + w)} ${num(H - y)}]${to}>>`);
+  const web = (url: string) => `/A<</S/URI/URI<${Array.from(new TextEncoder().encode(new URL(url).href), (b) => b.toString(16).padStart(2, "0")).join("")}>>>`;
   const images: Images = new Map();
   const photo = (pg: Page, p: StoryPhoto, b: Box) => {
     const c = crop(p.w, p.h, b);
@@ -272,7 +274,7 @@ export async function makeBook(story: Story, progress: (n: number, total: number
         if (wiki(x.url)) {
           if (y + 14 > BOTTOM) turn();
           write(pg, BOLD, 9, M, y + 9, "Wikipedia", TOMATO);
-          link(pg, M, y, width(BOLD, 9)("Wikipedia"), 12, `/A<</S/URI/URI<${Array.from(new TextEncoder().encode(new URL(x.url).href), (b) => b.toString(16).padStart(2, "0")).join("")}>>>`);
+          link(pg, M, y, width(BOLD, 9)("Wikipedia"), 12, web(x.url));
           y += 14;
         }
         y += 10;
@@ -344,8 +346,9 @@ export async function makeBook(story: Story, progress: (n: number, total: number
     if (!i) return;
     const n = String(i + 1);
     write(pg, BOLD, 9, W - M - width(BOLD, 9)(n), H - 26, n, INK);
-    const made = i === 1 ? [t("made"), story.stops.some((s) => s.highlights.some((x) => /wikipedia\.org\//.test(x.url))) && `${t("nearby")}: Wikipedia, CC BY-SA 4.0`].filter(Boolean).join(" · ") : wrap(story.title, IN - 60, width(TEXT, 9))[0];
+    const made = i === 1 ? [madeWith(t), story.stops.some((s) => s.highlights.some((x) => /wikipedia\.org\//.test(x.url))) && `${t("nearby")}: Wikipedia, CC BY-SA 4.0`].filter(Boolean).join(" · ") : wrap(story.title, IN - 60, width(TEXT, 9))[0];
     write(pg, TEXT, 9, M, H - 26, made, INK);
+    if (i === 1) link(pg, M, H - 38, width(TEXT, 9)(madeWith(t)), 18, web(siteAddress()));
   });
 
   // ----- Photos -----

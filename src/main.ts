@@ -9,6 +9,7 @@ import { highlightsAt, placeAt, searchPlaces } from "./lookup";
 import { TripMap } from "./map";
 import { PARALLEL, type Read, readImage, readVideo } from "./media";
 import { type QuizSource, makeQuiz } from "./quiz";
+import { shareLink, siteAddress } from "./share";
 import { buildStops, clock, distance, usualOffset } from "./stops";
 import { StoryView, h } from "./story";
 import { uid } from "./uid";
@@ -113,7 +114,7 @@ async function home() {
   };
   app.replaceChildren(
     h("main", { class: "home" },
-      h("div", { class: "home-top" }, h("p", { class: "wordmark" }, "Trailbook"), h("a", { href: HELP[lang] }, t("howTo")), langPicker((l) => (setLang(l), void home()))),
+      h("div", { class: "home-top" }, h("p", { class: "wordmark" }, "Trailbook"), h("a", { href: HELP[lang] }, t("howTo")), shareLink(t, t("shareSite"), { title: "Trailbook", text: t("tagline"), url: siteAddress() }), langPicker((l) => (setLang(l), void home()))),
       h("div", { class: "hero" },
         h("div", { class: "hero-text" },
           h("h1", {}, t("tagline")),

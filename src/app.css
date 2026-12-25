@@ -19,7 +19,10 @@ option { color: var(--ink); background: #fff; }
 .home-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; padding: 14px 20px; }
 .home-top .wordmark { margin-inline-end: auto; }
 .home-top a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-@media (max-width: 479px) { .home-top a { order: 1; flex: 1 0 100%; } }
+@media (max-width: 479px) {
+  .home-top::after { content: ""; order: 1; flex: 0 0 100%; height: 6px; }
+  .home-top a, .home-top .sharing { order: 2; }
+}
 .hero { display: grid; flex: 1; }
 .hero-text { padding: 28px 20px 36px; display: grid; gap: 20px; align-content: center; justify-items: start; }
 .hero h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); }

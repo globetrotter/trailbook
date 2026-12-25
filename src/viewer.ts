@@ -1,12 +1,13 @@
 import "./story.css";
 import { translator } from "./i18n";
 import { type Backdrop, TripMap } from "./map";
+import { shareLink } from "./share";
 import { StoryView, h } from "./story";
 import type { Story } from "./types";
 
 // The script inside an exported page. Pictures sit as text further down the file and
 // are decoded only when they come near the screen, so large albums still open.
-const { story, backdrop } = JSON.parse(document.getElementById("story")!.textContent!) as { story: Story; backdrop?: Backdrop };
+const { story, backdrop, home } = JSON.parse(document.getElementById("story")!.textContent!) as { story: Story; backdrop?: Backdrop; home: string };
 const loaded = new Promise<void>((ok) => (document.readyState === "loading" ? addEventListener("DOMContentLoaded", () => ok()) : ok()));
 const urls = new Map<string, Promise<string>>();
 
@@ -32,8 +33,12 @@ function media(id: string, size: string) {
 
 const t = translator(story.lang);
 const mapEl = h("div", { class: "map", role: "region", "aria-label": t("map") });
+// Only an album on a website has an address to share. A file on the device is shared as a file.
+const online = /^https?:$/.test(location.protocol);
+const share = () => online && shareLink(t, t("shareAlbum"), { title: story.title, url: location.href.split("#")[0] });
+const made = h("footer", { class: "made" }, h("p", {}, t("made")), h("a", { href: home, target: "_blank", rel: "noopener noreferrer" }, t("makeOwn")), share());
 let map: TripMap | undefined;
-const view = new StoryView(story, { media, mapSlot: h("div", { class: "map-wrap" }, mapEl), onReach: (id) => map?.follow(id) });
-document.getElementById("page")!.replaceChildren(view.el, h("footer", { class: "made" }, t("made")));
+const view = new StoryView(story, { media, mapSlot: h("div", { class: "map-wrap" }, mapEl), coverSlot: share, onReach: (id) => map?.follow(id) });
+document.getElementById("page")!.replaceChildren(view.el, made);
 map = new TripMap(mapEl, { t, lang: story.lang, backdrop, onStop: (id) => view.go(id) });
 map.show(story.stops, true);
