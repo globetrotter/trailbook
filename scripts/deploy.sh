@@ -2,7 +2,7 @@
 # Uploads dist/web to the web space over encrypted FTP.
 # Needs lftp, and FTP_SERVER, FTP_USERNAME, FTP_PASSWORD and SITE_URL in the environment.
 # Unless SITE_PUBLIC is "true", it uploads only while the site asks for a password.
-# A public site must have its legal pages, which the build writes when OPERATOR is set.
+# A public site must have its legal pages, which scripts/personalize.mjs writes when OPERATOR is set.
 set -euo pipefail
 
 stop() { echo "::error::$1"; exit 1; }
