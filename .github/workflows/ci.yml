@@ -34,9 +34,23 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The lookups on the PHP version the site runs on. Change the two together.
+  php:
+    runs-on: ubuntu-latest
+    container: php:8.5-cli
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npx vitest run test/php.test.ts
+
   # Uploads exactly what was tested. No npm package runs in this job, so none can reach the web space login.
   deploy:
-    needs: test
+    needs: [test, php]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: deploy
