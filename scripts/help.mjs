@@ -20,7 +20,7 @@ export const texts = {
       ["Place what has no location", "Trailbook reads where and when each photo was taken. Photos without a location wait next to the map: select them, then tap the map or search for the place."],
       ["Tell the story", "Give the album a title, add a note to each stop and correct names if you like. Sights nearby come from Wikipedia. Every stop can have a quiz question, and you can write your own."],
       ["Choose the size", "Further down, under “Album settings”, pick how large the photos should be and whether clips are included. The small size is best for sending."],
-      ["Export and share", "“Export” saves the album as one HTML file. Send it, keep it, or put it on a website."],
+      ["Export and share", "“Export” saves the album as one HTML file. Send it, keep it, or put it on a website. The arrow beside it offers a photo book, a video and more."],
     ],
     usesTitle: "What people can use it for",
     uses: [
@@ -41,11 +41,12 @@ export const texts = {
       ["What does it cost?", "Nothing. There is no advertising either. Trailbook is open source under the MIT license."],
       ["Which files work?", "Photos as JPEG, PNG, WebP and HEIC, and short clips as MP4, WebM and MOV. Clips over 40 MB are included as a picture only."],
       ["Why do my photos have no location?", "Either the camera didn't save one, or the phone removed it when you picked the photo. On an iPhone, turn on Location under “Options” when you pick photos. On Android, choosing them through the Files app often helps. You can also place them by hand."],
-      ["Where is my album stored?", "Only in this browser on this device. It is gone if you clear the browser's data, and Safari can delete it when you haven't opened the site for a week. Export every album you want to keep."],
-      ["Can I continue on another device?", "Not at the moment. An exported album is for looking at and can't be opened for editing again."],
+      ["Where is my album stored?", "Only in this browser on this device. It is gone if you clear the browser's data, and Safari can delete it when you haven't opened the site for a week. Save a Trailbook file of every album you want to keep."],
+      ["Can I continue on another device?", "Yes. Choose “Trailbook file” from the arrow beside “Export”, take the file to the other device and open it there on the start page. It opens as a separate copy, so later changes don't travel back. The other formats can't be edited again."],
+      ["What else can I export?", "The arrow beside “Export” offers a PDF photo book in A4, a short upright video without sound, a picture to share, and the route as GPX or KML. The video needs a current Chrome, Edge or Safari. All of them are made on your device."],
       ["How do others open the album?", "They open the file in a browser such as Chrome, Edge, Firefox or Safari. iPhones and iPads often show just a preview of a file they receive. There, a link works better: put the file on a website and send its address."],
       ["Does it work without internet?", "An exported album does: photos, clips, texts and quiz are inside, with a picture of the map. The movable map needs a connection."],
-      ["What should I know before sharing?", "The file contains your photos and where your stops are, perhaps also your home. Everyone who has the file can see that. Leave such photos out, or give them another place."],
+      ["What should I know before sharing?", "The file contains your photos and where your stops are, perhaps also your home. Everyone who has the file can see that. Leave such photos out, or give them another place. A Trailbook file even holds the exact place of every photo, so give it only to people you trust."],
     ],
     code: "Source code and bug reports on GitHub",
     forAgents: "Instructions for AI agents",
@@ -62,7 +63,7 @@ export const texts = {
       ["Fotos ohne Ort platzieren", "Trailbook liest, wo und wann jedes Foto entstanden ist. Fotos ohne Standort warten bei der Karte: Wähle sie aus und tippe dann auf die Karte oder suche den Ort."],
       ["Die Geschichte erzählen", "Gib dem Album einen Titel, schreib Notizen zu den Stationen und ändere Namen, wenn du magst. Sehenswertes in der Nähe kommt aus Wikipedia. Jede Station kann eine Quizfrage haben, auch eine eigene."],
       ["Größe wählen", "Weiter unten, unter „Album-Einstellungen“, legst du fest, wie groß die Fotos sein sollen und ob Clips dabei sind. Zum Verschicken passt die kleine Größe am besten."],
-      ["Exportieren und teilen", "„Exportieren“ speichert das Album als eine HTML-Datei. Verschick sie, heb sie auf oder stell sie auf eine Website."],
+      ["Exportieren und teilen", "„Exportieren“ speichert das Album als eine HTML-Datei. Verschick sie, heb sie auf oder stell sie auf eine Website. Der Pfeil daneben bietet ein Fotobuch, ein Video und mehr."],
     ],
     usesTitle: "Wofür es sich eignet",
     uses: [
@@ -83,11 +84,12 @@ export const texts = {
       ["Was kostet es?", "Nichts. Es gibt auch keine Werbung. Trailbook ist Open Source unter der MIT-Lizenz."],
       ["Welche Dateien gehen?", "Fotos als JPEG, PNG, WebP und HEIC sowie kurze Clips als MP4, WebM und MOV. Clips über 40 MB sind nur als Bild enthalten."],
       ["Warum haben meine Fotos keinen Ort?", "Entweder hat die Kamera keinen gespeichert, oder das Handy hat ihn beim Auswählen entfernt. Schalte auf dem iPhone beim Auswählen unter „Optionen“ den Standort ein. Auf Android hilft es oft, die Fotos über die Dateien-App auszuwählen. Du kannst sie auch von Hand platzieren."],
-      ["Wo liegt mein Album?", "Nur in diesem Browser auf diesem Gerät. Löschst du die Browserdaten, ist es weg, und Safari kann es löschen, wenn du die Seite eine Woche nicht geöffnet hast. Exportiere jedes Album, das du behalten möchtest."],
-      ["Kann ich auf einem anderen Gerät weitermachen?", "Zurzeit nicht. Ein exportiertes Album ist zum Anschauen da und lässt sich nicht wieder zum Bearbeiten öffnen."],
+      ["Wo liegt mein Album?", "Nur in diesem Browser auf diesem Gerät. Löschst du die Browserdaten, ist es weg, und Safari kann es löschen, wenn du die Seite eine Woche nicht geöffnet hast. Speichere jedes Album, das du behalten möchtest, als Trailbook-Datei."],
+      ["Kann ich auf einem anderen Gerät weitermachen?", "Ja. Wähle beim Pfeil neben „Exportieren“ die „Trailbook-Datei“, bring sie auf das andere Gerät und öffne sie dort auf der Startseite. Sie öffnet sich als eigene Kopie, spätere Änderungen wandern also nicht zurück. Die anderen Formate lassen sich nicht wieder bearbeiten."],
+      ["Was kann ich noch exportieren?", "Der Pfeil neben „Exportieren“ bietet ein Fotobuch als PDF in A4, ein kurzes Video im Hochformat ohne Ton, ein Bild zum Teilen und die Route als GPX oder KML. Für das Video brauchst du ein aktuelles Chrome, Edge oder Safari. Alles entsteht auf deinem Gerät."],
       ["Wie öffnen andere das Album?", "Sie öffnen die Datei in einem Browser wie Chrome, Edge, Firefox oder Safari. iPhones und iPads zeigen von einer empfangenen Datei oft nur eine Vorschau. Dort klappt es besser mit einem Link: Stell die Datei auf eine Website und schick die Adresse."],
       ["Geht es ohne Internet?", "Ein exportiertes Album schon: Fotos, Clips, Texte und Quiz sind enthalten, dazu ein Bild der Karte. Die bewegliche Karte braucht eine Verbindung."],
-      ["Was sollte ich vor dem Teilen wissen?", "Die Datei enthält deine Fotos und die Lage deiner Stationen, vielleicht auch dein Zuhause. Alle, die die Datei haben, können das sehen. Lass solche Fotos weg oder gib ihnen einen anderen Ort."],
+      ["Was sollte ich vor dem Teilen wissen?", "Die Datei enthält deine Fotos und die Lage deiner Stationen, vielleicht auch dein Zuhause. Alle, die die Datei haben, können das sehen. Lass solche Fotos weg oder gib ihnen einen anderen Ort. Eine Trailbook-Datei enthält sogar den genauen Ort jedes Fotos, gib sie also nur an Menschen, denen du vertraust."],
     ],
     code: "Quellcode und Fehlermeldungen auf GitHub",
     forAgents: "Anleitung für KI-Agenten (Englisch)",
@@ -104,7 +106,7 @@ export const texts = {
       ["Helyezd el, aminek nincs helye", "A Trailbook kiolvassa, hol és mikor készültek a fotók. A helyadat nélküliek a térkép mellett várnak: jelöld ki őket, majd koppints a térképre, vagy keresd meg a helyet."],
       ["Meséld el a történetet", "Adj címet az albumnak, írj jegyzetet a megállókhoz, és ha szeretnéd, javítsd a neveket. A közeli látnivalók a Wikipédiáról származnak. Minden megállóhoz tartozhat egy kvízkérdés, akár a sajátod is."],
       ["Válassz méretet", "Lejjebb, „Az album beállításai” alatt megadhatod, mekkorák legyenek a fotók, és kerüljenek-e bele klipek. Küldéshez a kicsi méret a legjobb."],
-      ["Exportáld és oszd meg", "Az „Exportálás” egyetlen HTML-fájlba menti az albumot. Küldd el, őrizd meg, vagy tedd fel egy weboldalra."],
+      ["Exportáld és oszd meg", "Az „Exportálás” egyetlen HTML-fájlba menti az albumot. Küldd el, őrizd meg, vagy tedd fel egy weboldalra. A mellette lévő nyíl fotókönyvet, videót és mást is kínál."],
     ],
     usesTitle: "Mire jó?",
     uses: [
@@ -125,11 +127,12 @@ export const texts = {
       ["Mennyibe kerül?", "Semmibe, és reklám sincs benne. A Trailbook nyílt forráskódú, MIT-licenccel."],
       ["Milyen fájlokat fogad?", "JPEG-, PNG-, WebP- és HEIC-fotókat, valamint rövid MP4-, WebM- és MOV-klipeket. A 40 MB-nál nagyobb klipek csak képként kerülnek az albumba."],
       ["Miért nincs helye a fotóimnak?", "Vagy a kamera nem mentette el, vagy a telefon törölte a kiválasztáskor. iPhone-on a fotók kiválasztásakor kapcsold be a helyadatot a beállítások (Options) alatt. Androidon gyakran segít, ha a Fájlok alkalmazásból választasz. Kézzel is elhelyezheted őket."],
-      ["Hol tárolódik az albumom?", "Csak ebben a böngészőben, ezen az eszközön. A böngésző adatainak törlésével elvész, és a Safari is törölheti, ha egy hétig nem nyitod meg az oldalt. Exportálj minden albumot, amelyet meg szeretnél tartani."],
-      ["Folytathatom másik eszközön?", "Egyelőre nem. Az exportált album nézegetésre való, szerkesztésre nem nyitható meg újra."],
+      ["Hol tárolódik az albumom?", "Csak ebben a böngészőben, ezen az eszközön. A böngésző adatainak törlésével elvész, és a Safari is törölheti, ha egy hétig nem nyitod meg az oldalt. Ments Trailbook-fájlt minden albumról, amelyet meg szeretnél tartani."],
+      ["Folytathatom másik eszközön?", "Igen. Az „Exportálás” melletti nyílnál válaszd a „Trailbook-fájl” lehetőséget, vidd át a fájlt a másik eszközre, és nyisd meg ott a kezdőlapon. Külön másolatként nyílik meg, ezért a későbbi változtatások nem kerülnek vissza. A többi formátum nem szerkeszthető újra."],
+      ["Mit exportálhatok még?", "Az „Exportálás” melletti nyíl A4-es PDF-fotókönyvet, rövid, álló, hang nélküli videót, megosztható képet, valamint GPX- vagy KML-útvonalat kínál. A videóhoz friss Chrome, Edge vagy Safari kell. Mindegyik a saját eszközödön készül."],
       ["Hogyan nyitják meg mások az albumot?", "Böngészőben, például Chrome-ban, Edge-ben, Firefoxban vagy Safariban. Az iPhone és az iPad a kapott fájlnak gyakran csak az előnézetét mutatja. Ott jobban működik egy link: tedd fel a fájlt egy weboldalra, és küldd el a címét."],
       ["Működik internet nélkül?", "Az exportált album igen: a fotók, a klipek, a szövegek és a kvíz benne vannak, a térkép pedig képként. A mozgatható térképhez internetkapcsolat kell."],
-      ["Mire figyeljek megosztás előtt?", "A fájl tartalmazza a fotóidat és a megállóid helyét, talán az otthonodét is. Ezt mindenki láthatja, akinél ott a fájl. Az ilyen fotókat hagyd ki, vagy adj nekik másik helyet."],
+      ["Mire figyeljek megosztás előtt?", "A fájl tartalmazza a fotóidat és a megállóid helyét, talán az otthonodét is. Ezt mindenki láthatja, akinél ott a fájl. Az ilyen fotókat hagyd ki, vagy adj nekik másik helyet. A Trailbook-fájl minden fotó pontos helyét is tartalmazza, ezért csak olyannak add oda, akiben megbízol."],
     ],
     code: "Forráskód és hibajelentés a GitHubon",
     forAgents: "Útmutató MI-ágenseknek (angolul)",
@@ -234,9 +237,9 @@ ${t.faq.map(([q, a]) => `<article><h3>${esc(q)}</h3><p>${esc(a)}</p></article>`)
 
 export const llms = `# Trailbook
 
-> Trailbook turns the photos of a trip into a story on a map and saves it as one HTML file that anyone can open. Free, no account, open source (MIT). Photos are processed on the owner's device and are never uploaded to Trailbook.
+> Trailbook turns the photos of a trip into a story on a map and saves it as one HTML file that anyone can open, or as a photo book, video or other file. Free, no account, open source (MIT). Photos are processed on the owner's device and are never uploaded to Trailbook.
 
-You are probably reading this because someone asked you to make an album from their photos. There are two ways. Both end with one finished .html file to hand back.
+You are probably reading this because someone asked you to make an album from their photos. There are two ways. Both end with a finished file to hand back: the .html album, unless the owner wants another format.
 
 ## Before you start
 
@@ -277,6 +280,8 @@ Needs git, Node 22.12 or newer, and Chrome, Edge or Chromium.
 
    "--quality small" makes a file that is easier to send. "--no-clips" leaves videos out. "--help" lists everything.
 
+   The ending of the file chooses the format, and --out can be repeated: .html (the album, best for sharing), .pdf (A4 photo book), .mp4 (short upright video without sound), .jpg (one picture to share), .trailbook (a copy the owner can open and edit again in Trailbook, with the exact place of every photo), .gpx and .kml (only the route). Making the .mp4 takes a few minutes, and needs Chrome or Edge to play everywhere.
+
 ## Way 2: in a browser you control
 
 Needs a browser that can reach the photo files and in which you can set a file field and run JavaScript. In Playwright, that is setInputFiles.
@@ -285,7 +290,7 @@ Needs a browser that can reach the photo files and in which you can set a file f
 2. Call window.trailbook.status() every second until "page" is "album" and "busy" is false. It lists the stops, and the photos without a place. status({ stop: 1 }) shows one stop in detail. "message" says if files were skipped.
 3. Place photos: await window.trailbook.place({ files: ["IMG_1.jpg"], place: "Trastevere, Rome" }), or with lat and lon instead of place. Stops can get new numbers, so read the status again.
 4. Write: window.trailbook.edit({ title: "Rome in May" }), and window.trailbook.edit({ stop: 1, name: "...", note: "..." }).
-5. Save: await window.trailbook.save({ quality: "medium", clips: true }). The browser downloads the .html file. Give it to the owner.
+5. Save: await window.trailbook.save({ quality: "medium", clips: true }). The browser downloads the .html file. Give it to the owner. For another format, add format: "pdf", "mp4", "jpg", "trailbook", "gpx" or "kml".
 
 Browsers with WebMCP offer the same as tools: album_status, edit_album, place_photos and export_album.
 
@@ -296,6 +301,7 @@ The album also stays in that browser until it is deleted there. Texts about near
 ## Common problems
 
 - "No photo has a place": the files carry no location, often because a phone or a chat app removed it. Use the original files, or ask the owner for the places.
+- The owner wants to change the album later: also give them the .trailbook file. They open it with "Open a Trailbook file" on the start page.
 - "lookupFailed" at a stop: the lookup service was busy. Try again a minute later.
 - iPhones and iPads often show only a preview of an .html file they receive. The owner can open it on a computer, or from a website.
 

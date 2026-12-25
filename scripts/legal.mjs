@@ -86,7 +86,7 @@ const texts = {
 <h3>Speicher in deinem Browser</h3>
 <p>Trailbook speichert deine Alben mit Fotos und Positionen (IndexedDB) und deine Sprachwahl (Local Storage) in deinem Browser. Ich habe darauf keinen Zugriff. Diese Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich und braucht deshalb keine Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG). Du löschst die Daten, indem du das Album löschst oder die Websitedaten im Browser entfernst.</p>
 <h3>Exportierte Alben</h3>
-<p>Eine exportierte Datei enthält deine Fotos und die Positionen deiner Stationen. Sie entsteht auf deinem Gerät, und du entscheidest, wem du sie gibst. Wer sie mit Internetverbindung öffnet, lädt die Karte ebenfalls von OpenFreeMap.</p>
+<p>Eine exportierte Datei enthält deine Fotos und die Positionen deiner Stationen, eine Trailbook-Datei auch den genauen Ort und die Aufnahmezeit jedes Fotos. GPX- und KML-Dateien enthalten nur die Stationen mit deinen Notizen. Jede Datei entsteht auf deinem Gerät, und du entscheidest, wem du sie gibst. Wer ein exportiertes HTML-Album mit Internetverbindung öffnet, lädt die Karte ebenfalls von OpenFreeMap.</p>
 <h3>Kontakt per E-Mail</h3>
 <p>Schreibst du mir, verwende ich deine Angaben nur, um dir zu antworten, und lösche sie, wenn die Sache erledigt ist und keine gesetzliche Pflicht zur Aufbewahrung besteht.</p>
 <h3>Rechtsgrundlage</h3>
@@ -114,7 +114,7 @@ const texts = {
 <h3>Storage in your browser</h3>
 <p>Trailbook keeps your albums with their photos and positions (IndexedDB) and your choice of language (local storage) in your browser. I have no access to them. This storage is strictly necessary for the function you asked for, so it needs no consent (Section 25(2) no. 2 of the German TDDDG). You remove the data by deleting the album or clearing the site's data in your browser.</p>
 <h3>Exported albums</h3>
-<p>An exported file contains your photos and the positions of your stops. It is made on your device, and you decide who gets it. Anyone who opens it while online also loads the map from OpenFreeMap.</p>
+<p>An exported file contains your photos and the positions of your stops, and a Trailbook file also the exact place and time of every photo. GPX and KML files contain only the stops with your notes. Every file is made on your device, and you decide who gets it. Anyone who opens an exported HTML album while online also loads the map from OpenFreeMap.</p>
 <h3>Contact by email</h3>
 <p>If you write to me, I use your details only to reply, and delete them once the matter is settled and no law requires me to keep them.</p>
 <h3>Legal basis</h3>
@@ -142,7 +142,7 @@ const texts = {
 <h3>Tárolás a böngésződben</h3>
 <p>A Trailbook a böngésződben tárolja az albumaidat a fotókkal és helyekkel együtt (IndexedDB), valamint a választott nyelvet (Local Storage). Ezekhez nem férek hozzá. Ez a tárolás feltétlenül szükséges az általad kért funkcióhoz, ezért nem kell hozzá hozzájárulás (a német TDDDG 25. § (2) bekezdés 2. pontja). Az adatokat az album törlésével vagy a webhely adatainak törlésével távolíthatod el.</p>
 <h3>Exportált albumok</h3>
-<p>Az exportált fájl tartalmazza a fotóidat és a megállóid helyét. A saját eszközödön készül, és te döntöd el, kinek adod oda. Aki internetkapcsolattal nyitja meg, szintén az OpenFreeMaptől tölti le a térképet.</p>
+<p>Az exportált fájl tartalmazza a fotóidat és a megállóid helyét, a Trailbook-fájl pedig minden fotó pontos helyét és idejét is. A GPX- és KML-fájlokban csak a megállók és a jegyzeteid vannak. Minden fájl a saját eszközödön készül, és te döntöd el, kinek adod oda. Aki internetkapcsolattal nyit meg egy exportált HTML-albumot, szintén az OpenFreeMaptől tölti le a térképet.</p>
 <h3>Kapcsolat e-mailben</h3>
 <p>Ha írsz nekem, az adataidat csak a válaszadáshoz használom, és törlöm, amint az ügy lezárult, és jogszabály nem írja elő a megőrzésüket.</p>
 <h3>Jogalap</h3>

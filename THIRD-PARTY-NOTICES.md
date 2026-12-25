@@ -9,6 +9,7 @@ HEIC decoding uses [libheif](https://github.com/strukturag/libheif), with libde2
 ## Software and fonts
 
 - @fontsource-variable/nunito-sans 5.3.1: OFL-1.1
+- @fontsource/nunito-sans 5.3.1: OFL-1.1
 - @fontsource/yeseva-one 5.3.1: OFL-1.1
 - @mapbox/jsonlint-lines-primitives 2.0.3: MIT
 - @mapbox/point-geometry 1.1.0: ISC
@@ -44,7 +45,7 @@ HEIC decoding uses [libheif](https://github.com/strukturag/libheif), with libde2
 
 ## License texts
 
-### @fontsource-variable/nunito-sans 5.3.1
+### @fontsource-variable/nunito-sans 5.3.1, @fontsource/nunito-sans 5.3.1
 
 ````text
 Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans) NunitoSans-Italic[YTLC,opsz,wdth,wght].ttf: Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)

@@ -1,7 +1,6 @@
-import { Map as GlMap } from "maplibre-gl";
 import { getMedia } from "./db";
 import type { Backdrop } from "./map";
-import { TILES, mapStyle } from "./mapstyle";
+import { Painter, degrees, frame, line } from "./formats/still";
 import { PARALLEL, shrink } from "./media";
 import type { Album, Photo, Story } from "./types";
 
@@ -63,38 +62,12 @@ function base64(blob: Blob): Promise<string> {
 /** A picture of the route's map, so the exported page still has one without internet. */
 async function backdrop(story: Story): Promise<Backdrop | undefined> {
   if (!story.stops.length) return undefined;
-  const box = document.createElement("div");
-  box.style.cssText = "position:fixed;left:-3000px;top:0;width:1200px;height:1500px";
-  document.body.append(box);
-  let map: GlMap | undefined;
-  try {
-    if (!(await fetch(TILES)).ok) return undefined;
-    const lats = story.stops.map((s) => s.lat);
-    const lons = story.stops.map((s) => s.lon);
-    map = new GlMap({
-      container: box,
-      style: mapStyle(story.lang),
-      interactive: false,
-      attributionControl: false,
-      pixelRatio: 1,
-      fadeDuration: 0,
-      bounds: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)],
-      fitBoundsOptions: { padding: 160, maxZoom: 13 },
-      canvasContextAttributes: { preserveDrawingBuffer: true },
-    });
-    const m = map;
-    await new Promise<void>((ok, fail) => {
-      m.once("idle", () => ok());
-      setTimeout(() => fail(new Error("timeout")), 12_000);
-    });
-    const b = m.getBounds();
-    return { src: m.getCanvas().toDataURL("image/jpeg", 0.8), bounds: [[b.getSouth(), b.getWest()], [b.getNorth(), b.getEast()]] };
-  } catch {
-    return undefined;
-  } finally {
-    map?.remove();
-    box.remove();
-  }
+  const v = frame(line(story.stops), 1200, 1500, { top: 160, right: 160, bottom: 160, left: 160 }, 13);
+  const painter = new Painter(story.lang);
+  const c = await painter.paint(v, 1).finally(() => painter.close());
+  if (!c) return undefined;
+  const [nw, se] = [-1, 1].map((k) => degrees({ x: v.x + (k * v.w) / 2 / v.scale, y: v.y + (k * v.h) / 2 / v.scale }));
+  return { src: c.toDataURL("image/jpeg", 0.8), bounds: [[se.lat, nw.lon], [nw.lat, se.lon]] };
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -138,7 +111,7 @@ export async function exportPage(album: Album, story: Story, o: ExportOptions, p
   );
 }
 
-export function fileName(title: string) {
+export function fileName(title: string, ending = "html") {
   const safe = title.normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60);
-  return `${safe || "Trailbook"}.html`;
+  return `${safe || "Trailbook"}.${ending}`;
 }

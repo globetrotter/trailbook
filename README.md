@@ -16,9 +16,11 @@ Turn the photos of a trip into a story on a map, and share it as one HTML file t
 - Looks up place names and Wikipedia highlights in English, German or Hungarian.
 - Asks a quiz question at every stop, written from the facts in the story. You can write your own instead.
 - Lets you edit the title, stop names, notes and highlights.
-- Exports the whole story as one file with photos, clips and quiz inside. Without internet it still shows a picture of the map.
+- Exports the whole story as one HTML file with photos, clips and quiz inside. Without internet it still shows a picture of the map.
+- Makes a PDF photo book, a short upright video, a picture to share, and GPX and KML routes, all in the browser.
+- Saves an album as a Trailbook file, which can be opened and edited again on any device.
 
-**Your photos stay in your browser.** Only the position of a stop, or a search you type, is sent out to look up places. An exported file does contain your photos and the positions of your stops, so share it with that in mind.
+**Your photos stay in your browser.** Only the position of a stop, or a search you type, is sent out to look up places. An exported file does contain your photos and the positions of your stops, so share it with that in mind. A Trailbook file even holds the exact place of every photo.
 
 ## Run it
 
@@ -42,6 +44,8 @@ An agent that can run commands on your computer can turn a folder of photos into
 
     node scripts/album.mjs ~/Pictures/Rome                    # shows the stops, and photos without a place
     node scripts/album.mjs ~/Pictures/Rome --out rome.html    # writes the album
+
+The ending of the `--out` file chooses the format, such as `.pdf`, `.mp4` or `.trailbook`.
 
 `--help` lists the options, such as a file with your title, places and notes. The command runs the app in a hidden Chrome, Edge or Chromium on your computer, so the photos stay there.
 
@@ -69,6 +73,7 @@ On the web space, an optional `api/config.php` can hold the lookup settings, for
 ## How it is built
 
 - `src/` is the browser app. `story.ts` and `story.css` draw the story in the app and in the exported file, which is why both look the same.
+- `src/formats/` makes the other files, each loaded when it is first used. `book.ts` lays out the PDF and `film.ts` draws the video frame by frame. A Trailbook file is a ZIP with the photos and an `album.json`.
 - `src/quiz.ts` writes the quiz questions.
 - `src/media.worker.ts` reads and shrinks photos. HEIC uses the browser's own support where there is one, otherwise libheif.
 - `server/api.ts` holds the three lookups: `/api/reverse`, `/api/search` and `/api/highlights`. `server/local.ts` serves them together with the app. `web/api/index.php` is the same in PHP, and a test compares the two.
@@ -81,7 +86,7 @@ On the web space, an optional `api/config.php` can hold the lookup settings, for
 - The public [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) server allows one request per second for the whole app, not per visitor. When it is busy, the app takes a stop's name from the map tiles instead, which is less exact and leaves out the country. The place search has no such fallback, so a very busy site needs its own geocoder (`NOMINATIM_URL`).
 - On a web space, each visitor gets 300 new lookups per 10 minutes. The server counts them under a salted hash of the IP address and replaces both at the first new lookup after that.
 - A public website may need a legal notice and a privacy policy, depending on where you live. See `OPERATOR` above.
-- Albums live in one browser on one device. Clearing the browser's data deletes them, so export what you want to keep.
+- Albums live in one browser on one device. Clearing the browser's data deletes them, so save a Trailbook file of what you want to keep.
 
 ## Contributing
 
