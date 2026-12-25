@@ -10,6 +10,11 @@ updates:
     groups:
       small:
         update-types: [minor, patch]
+    # MapLibre 6 loads its worker from a separate file, which breaks the map in the app and in exported
+    # pages until both are adapted. The tests don't notice. Security updates still come through.
+    ignore:
+      - dependency-name: maplibre-gl
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
