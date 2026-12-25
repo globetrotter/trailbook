@@ -46,7 +46,7 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
     cpSync("web/api", dir, { recursive: true });
     const port = 20000 + (process.pid % 20000);
     base = `http://127.0.0.1:${port}`;
-    php = spawn("php", ["-S", `127.0.0.1:${port}`, join(dir, "index.php")], { env: { ...process.env, ...env, PHP_CLI_SERVER_WORKERS: "12", NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1" }, stdio: "ignore" });
+    php = spawn("php", ["-S", `127.0.0.1:${port}`, join(dir, "index.php")], { env: { ...process.env, ...env, NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1" }, stdio: "ignore" });
     for (let i = 0; i < 50; i++) {
       if (await fetch(base).then(() => true, () => false)) break;
       await new Promise((r) => setTimeout(r, 100));
@@ -92,11 +92,20 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
     const r = spawnSync("curl", ["-s", "--noproxy", "*", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Sec-Fetch-Site: cross-site", `${base}/api/search?q=a&lang=en`]);
     expect(r.stdout.toString()).toBe("403");
   });
-  it("turns people away at once when the queue is full", { timeout: 30_000 }, async () => {
-    const all = await Promise.all(Array.from({ length: 9 }, (_, i) => fetch(`${base}/api/search?q=full${i}&lang=en`).then((r) => r.status)));
-    expect(all.filter((s) => s === 200).length).toBeGreaterThanOrEqual(5);
-    expect(all).toContain(429);
-    expect(all.every((s) => s === 200 || s === 429)).toBe(true);
+  it("turns people away at once when the queue is full", async () => {
+    const hold = `for ($i = 0; $i < 5; $i++) { $f[$i] = fopen($argv[1] . "/queue$i", "c"); flock($f[$i], LOCK_EX); } echo "held"; fgets(STDIN);`;
+    const holder = spawn("php", ["-r", hold, join(dir, "cache")]);
+    try {
+      await new Promise((r) => holder.stdout.once("data", r));
+      const start = Date.now();
+      expect((await fetch(`${base}/api/search?q=full&lang=en`)).status).toBe(429);
+      expect(Date.now() - start).toBeLessThan(1000);
+    } finally {
+      const gone = new Promise((r) => holder.once("exit", r));
+      holder.stdin.end();
+      await gone;
+    }
+    expect((await fetch(`${base}/api/search?q=full&lang=en`)).status).toBe(200);
   });
   it("limits one visitor without storing the address, and still gives remembered answers", async () => {
     const file = join(dir, "cache", "visitors");
