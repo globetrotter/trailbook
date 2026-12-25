@@ -34,6 +34,7 @@ jobs:
       FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
       SITE_URL: ${{ secrets.SITE_URL }}
       SITE_PUBLIC: ${{ vars.SITE_PUBLIC }}
+      OPERATOR: ${{ secrets.OPERATOR }}
     steps:
       - id: ready
         name: Look for the web space login

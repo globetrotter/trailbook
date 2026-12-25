@@ -7,7 +7,9 @@ const api: Plugin = {
   configureServer(server) {
     server.middlewares.use(async (req, res, next) => {
       if (!req.url?.startsWith("/api/")) return next();
-      const reply = await handleApi(new Request(`http://localhost${req.url}`), process.env);
+      let asked = "";
+      for await (const chunk of req) asked += chunk;
+      const reply = await handleApi(new Request(`http://localhost${req.url}`, { method: req.method, body: req.method === "POST" ? asked : undefined }), process.env);
       res.statusCode = reply.status;
       reply.headers.forEach((v, k) => res.setHeader(k, v));
       res.end(await reply.text());

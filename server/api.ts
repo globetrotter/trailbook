@@ -47,20 +47,21 @@ export async function handleApi(
   geoFetch: Fetcher = (url, init) => localGate(() => fetch(url, init)),
 ): Promise<Response> {
   const url = new URL(req.url);
-  if (req.method !== "GET") return json({ error: "method" }, 405);
+  if (req.method !== "POST") return json({ error: "method" }, 405);
   if (env.LOOKUPS === "off") return json({ error: "off" }, 503);
   try {
-    const lang = url.searchParams.get("lang") ?? "";
+    const asked = new URLSearchParams(await req.text());
+    const lang = asked.get("lang") ?? "";
     if (!LANGS.has(lang)) throw new Bad();
     let body: unknown;
-    if (url.pathname === "/api/reverse") body = await reverse(coords(url), lang as Lang, env, geoFetch);
+    if (url.pathname === "/api/reverse") body = await reverse(coords(asked), lang as Lang, env, geoFetch);
     else if (url.pathname === "/api/search") {
-      const q = (url.searchParams.get("q") ?? "").trim();
+      const q = (asked.get("q") ?? "").trim();
       if (!q || q.length > 200) throw new Bad();
       body = await search(q, lang as Lang, env, geoFetch);
-    } else if (url.pathname === "/api/highlights") body = await highlights(coords(url), lang as Lang, env);
+    } else if (url.pathname === "/api/highlights") body = await highlights(coords(asked), lang as Lang, env);
     else return json({ error: "not found" }, 404);
-    return json(body, 200, { "cache-control": "public, max-age=2592000" });
+    return json(body, 200, { "cache-control": "no-store" });
   } catch (e) {
     if (e instanceof Bad) return json({ error: "bad request" }, 400);
     if (e instanceof Busy) return json({ error: "busy" }, 429, { "retry-after": "10" });
@@ -68,9 +69,9 @@ export async function handleApi(
   }
 }
 
-function coords(url: URL) {
-  const a = url.searchParams.get("lat");
-  const b = url.searchParams.get("lon");
+function coords(asked: URLSearchParams) {
+  const a = asked.get("lat");
+  const b = asked.get("lon");
   const lat = Number(a);
   const lon = Number(b);
   if (!a || !b || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Bad();

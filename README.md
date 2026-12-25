@@ -49,7 +49,9 @@ GitHub can do the upload after every change to `main`, over encrypted FTP. It ne
 | `FTP_PASSWORD` | That user's password |
 | `SITE_URL` | The address of the site, starting with `https://` |
 
-Without them, the upload is skipped. The upload also stops if the site doesn't ask for a password, so a private copy can't go public by accident. To run a public copy, set the Actions variable `SITE_PUBLIC` to `true`.
+Without them, the upload is skipped. An optional fifth secret, `OPERATOR`, says who runs the site: the name on the first line, then the postal address, then an email address and, if you like, a phone number, each on its own line. With it, the site gets a legal notice and a privacy policy, linked at the bottom of every page. The texts in `scripts/legal.mjs` describe this app on All-Inkl hosting in Germany, so check that they fit your copy.
+
+ The upload also stops if the site doesn't ask for a password, so a private copy can't go public by accident. To run a public copy, set the Actions variable `SITE_PUBLIC` to `true`. That needs the legal pages.
 
 On the web space, an optional `api/config.php` can hold the lookup settings, for example `<?php return ["CONTACT" => "https://example.org"];`. Uploads leave it alone.
 
@@ -63,8 +65,8 @@ On the web space, an optional `api/config.php` can hold the lookup settings, for
 
 ## Before opening it to other people
 
-- The public [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) server allows one request per second for the whole app, not per visitor. A busy site needs another geocoder.
-- A public website may need a legal notice and a privacy policy, depending on where you live. The lookups pass stop positions through your server, whose access log may record them.
+- The public [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) server allows one request per second for the whole app, not per visitor. When it is busy, the app takes a stop's name from the map tiles instead, which is less exact and leaves out the country. The place search has no such fallback, so a very busy site needs its own geocoder (`NOMINATIM_URL`).
+- A public website may need a legal notice and a privacy policy, depending on where you live. See `OPERATOR` above.
 - Albums live in one browser on one device. Clearing the browser's data deletes them, so export what you want to keep.
 
 ## Contributing
@@ -75,4 +77,4 @@ Bug reports and ideas are welcome as [issues](https://github.com/globetrotter/tr
 
 Trailbook is released under the [MIT License](LICENSE). The libraries and fonts it uses keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), tiles by [OpenFreeMap](https://openfreemap.org) and [OpenMapTiles](https://www.openmaptiles.org/), place names by [Nominatim](https://nominatim.org). Highlights come from Wikipedia under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), tiles by [OpenFreeMap](https://openfreemap.org) and [OpenMapTiles](https://www.openmaptiles.org/), place names by [Nominatim](https://nominatim.org) or from the map tiles. Highlights come from Wikipedia under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
