@@ -2,15 +2,16 @@
 .wordmark { font: 400 1.5rem/1 var(--title); border: 0; background: none; padding: 8px 0; color: inherit; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 0; font-weight: 800; cursor: pointer; text-align: center; }
 .button.main { background: var(--saffron); color: var(--ink); }
-.button.main:hover { background: #ffd05c; }
+@media (hover: hover) { .button.main:hover { background: #ffd05c; } }
 .button.second { background: var(--ink); color: #fff; }
-.button.second:hover { background: #57205f; }
+@media (hover: hover) { .button.second:hover { background: #57205f; } }
 .button:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 3px; }
 .reopen { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .reopen:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 3px; }
 .opened { font-weight: 700; }
 .hint { font-size: 0.9375rem; }
-select { min-height: 44px; padding: 6px 10px; border: 2px solid currentColor; border-radius: 0; background: transparent; font-weight: 700; }
+/* Safari paints its own light box behind the white text unless told not to. */
+select { appearance: none; min-height: 44px; padding: 6px 28px 6px 10px; border: 2px solid currentColor; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 9px center transparent; font-weight: 700; }
 option { color: var(--ink); background: #fff; }
 .dropping::after { content: ""; position: fixed; inset: 0; z-index: 3000; border: 12px solid var(--saffron); background: #a8124c66; pointer-events: none; }
 
@@ -22,7 +23,8 @@ option { color: var(--ink); background: #fff; }
 @media (max-width: 479px) { .home-top a { order: 1; flex: 1 0 100%; } }
 .hero { display: grid; flex: 1; }
 .hero-text { padding: 28px 20px 36px; display: grid; gap: 20px; align-content: center; justify-items: start; }
-.hero h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); }
+.hero h1 { font-size: clamp(2rem, 10.4vw, 2.5rem); }
+@media (min-width: 572px) { .hero h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); } }
 .hero-text > p { max-width: 32em; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-art { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: min(70vw, 420px); }
@@ -43,15 +45,24 @@ option { color: var(--ink); background: #fff; }
   .bar { gap: 8px; padding-inline: 10px; }
   .bar .wordmark { flex: none; font-size: 1.25rem; }
   .bar .export { padding-inline: 10px; }
-  .bar select { flex: 0 1 auto; padding-inline: 4px; }
+  .bar select { flex: 0 1 auto; padding-inline: 8px 26px; }
+}
+/* On small phones the name makes way for the export button, on a phone held sideways the bar for the story. */
+.bar .wordmark { min-height: 44px; }
+.bar .wordmark img { display: none; }
+@media (max-width: 419px) {
+  .bar .wordmark { padding: 4px; }
+  .bar .wordmark img { display: block; }
+  .bar .wordmark span { display: none; }
+  .export { white-space: nowrap; }
 }
 .export { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 4px 16px; border: 0; background: var(--saffron); color: var(--ink); font-weight: 800; line-height: 1.15; }
-.export:hover { background: #ffd05c; }
+@media (hover: hover) { .export:hover { background: #ffd05c; } }
 .export:disabled { opacity: 0.6; cursor: progress; }
 .exports { display: flex; gap: 2px; }
 .export-more { width: 44px; border: 0; background: var(--saffron); }
 .export-more::before { content: ""; display: block; width: 12px; height: 8px; margin: auto; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.export-more:hover { background: #ffd05c; }
+@media (hover: hover) { .export-more:hover { background: #ffd05c; } }
 .export-more:disabled { opacity: 0.6; cursor: progress; }
 .formats { width: min(100%, 560px); max-width: none; max-height: 100dvh; margin: auto; padding: 0; border: 0; background: var(--paper); color: var(--ink); }
 .formats::backdrop { background: #2f0d36cc; }
@@ -61,7 +72,7 @@ option { color: var(--ink); background: #fff; }
 .formats-top :focus-visible { outline-color: var(--saffron); }
 .format { display: grid; gap: 2px; width: 100%; padding: 14px 20px; border: 0; background: none; text-align: start; line-height: 1.45; }
 .format + .format { border-top: 2px solid #2f0d3626; }
-.format:hover { background: var(--saffron); }
+@media (hover: hover) { .format:hover { background: var(--saffron); } }
 .format:focus-visible { outline-offset: -3px; }
 .format strong { font: 400 1.25rem/1.3 var(--title); }
 .size { font-size: 0.8125rem; font-weight: 700; }
@@ -91,7 +102,7 @@ html:has(.album) { scroll-padding-top: calc(60px + var(--bar)); }
 .find button { min-height: 48px; padding: 8px 18px; border: 0; background: var(--saffron); color: var(--ink); font-weight: 800; }
 .results { display: grid; gap: 4px; }
 .results button { min-height: 44px; padding: 8px 12px; border: 0; background: #fff; color: var(--ink); text-align: start; }
-.results button:hover { background: var(--saffron); }
+@media (hover: hover) { .results button:hover { background: var(--saffron); } }
 .empty { padding: 32px 20px; font: 400 1.5rem/1.3 var(--title); }
 
 .settings { background: var(--jade); color: #fff; padding: 40px 20px; display: grid; gap: 24px; }
@@ -107,7 +118,7 @@ legend { padding: 0 0 4px; font-weight: 800; }
 .danger button:not(.link) { min-height: 44px; padding: 8px 18px; border: 2px solid #fff; background: none; font-weight: 700; }
 .danger .red { background: var(--tomato); }
 
-@media (min-width: 740px) {
+@media (min-width: 740px) and (min-height: 480px) {
   .album .map-wrap { position: sticky; top: calc(60px + var(--bar)); height: calc(100dvh - 60px - var(--bar)); }
   .album .map { position: relative; }
   .tray { max-height: 55%; overflow: auto; }
@@ -129,3 +140,12 @@ legend { padding: 0 0 4px; font-weight: 800; }
 .legal a { display: inline-flex; align-items: center; min-height: 44px; }
 .legal :focus-visible { outline-color: var(--saffron); }
 @media (min-width: 900px) { .legal { padding-inline: 48px; } }
+
+@media (max-height: 479px) {
+  .bar, .notice { position: static; }
+  .album { --top: 0px; }
+  html:has(.album) { scroll-padding-top: var(--bar); }
+  .album .body { display: block; }
+  .album .map-wrap { position: relative; top: auto; height: auto; display: block; }
+  .album .map { height: 70vh; }
+}
