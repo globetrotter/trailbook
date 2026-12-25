@@ -96,3 +96,8 @@ legend { padding: 0 0 4px; font-weight: 800; }
   .cols { grid-template-columns: 1fr 1fr; }
   .empty { padding-inline: 48px; }
 }
+
+.legal { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 8px 20px; background: var(--ink); color: #fff; }
+.legal a { display: inline-flex; align-items: center; min-height: 44px; }
+.legal :focus-visible { outline-color: var(--saffron); }
+@media (min-width: 900px) { .legal { padding-inline: 48px; } }

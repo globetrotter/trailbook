@@ -30,10 +30,12 @@ createServer(async (req, res) => {
     if (url.pathname.startsWith("/api/")) {
       const site = req.headers["sec-fetch-site"];
       if (site && site !== "same-origin" && site !== "none") return send(403, "text/plain", "Forbidden");
-      const key = url.pathname + url.search;
+      let asked = "";
+      for await (const chunk of req) if ((asked += chunk).length > 4000) return send(413, "text/plain", "Too long");
+      const key = `${url.pathname}?${asked}`;
       const known = answers.get(key);
       if (known) return send(200, TYPES[".json"], known);
-      const reply = await handleApi(new Request(url, { method: req.method }), process.env);
+      const reply = await handleApi(new Request(url, { method: req.method, body: req.method === "POST" ? asked : undefined }), process.env);
       const body = await reply.text();
       if (reply.ok) {
         if (answers.size > 5000) answers.clear();

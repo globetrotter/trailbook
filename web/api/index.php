@@ -3,6 +3,8 @@
 // test/php.test.ts runs both against the same questions and compares the answers.
 declare(strict_types=1);
 
+/** Who runs this copy, sent to the lookup services. The build fills in the site's address. */
+const CONTACT = "";
 const LANGS = ["en", "de", "hu"];
 const KEEP_SECONDS = 2592000;
 const GAP_SECONDS = 1.1;
@@ -32,7 +34,7 @@ function reply(int $status, mixed $body, array $headers = []): never
     header("Content-Type: application/json; charset=utf-8");
     header("X-Content-Type-Options: nosniff");
     header_remove("X-Powered-By");
-    header("Cache-Control: " . ($status === 200 ? "private, max-age=" . KEEP_SECONDS : "no-store"));
+    header("Cache-Control: no-store");
     foreach ($headers as $h) header($h);
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
@@ -125,7 +127,7 @@ function takeTurn(): void
 
 function fetchJson(string $base, array $query, string $lang): array
 {
-    $contact = setting("CONTACT");
+    $contact = setting("CONTACT", CONTACT);
     $c = curl_init($base . "?" . http_build_query($query, "", "&", PHP_QUERY_RFC3986));
     curl_setopt_array($c, [
         CURLOPT_RETURNTRANSFER => true,
@@ -225,24 +227,24 @@ function coords(int $decimals): array
 {
     $out = [];
     foreach (["lat" => 90, "lon" => 180] as $k => $max) {
-        $v = $_GET[$k] ?? "";
+        $v = $_POST[$k] ?? "";
         if (!is_string($v) || !preg_match('/^-?\d{1,3}(\.\d{1,12})?$/', $v) || abs((float) $v) > $max) throw new Bad();
         $out[] = round((float) $v, $decimals);
     }
     return $out;
 }
 
-if (($_SERVER["REQUEST_METHOD"] ?? "") !== "GET") reply(405, ["error" => "method"]);
+if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST") reply(405, ["error" => "method"]);
 // Other sites must not use this server as their free geocoder.
 if (!in_array($_SERVER["HTTP_SEC_FETCH_SITE"] ?? "none", ["same-origin", "none"], true)) reply(403, ["error" => "forbidden"]);
 if (setting("LOOKUPS") === "off") reply(503, ["error" => "off"]);
 
 try {
     $what = basename((string) parse_url($_SERVER["REQUEST_URI"] ?? "", PHP_URL_PATH));
-    $lang = $_GET["lang"] ?? "";
+    $lang = $_POST["lang"] ?? "";
     if (!in_array($lang, LANGS, true)) throw new Bad();
     if ($what === "search") {
-        $q = is_string($_GET["q"] ?? null) ? trim($_GET["q"]) : "";
+        $q = is_string($_POST["q"] ?? null) ? trim($_POST["q"]) : "";
         if ($q === "" || strlen($q) > 400) throw new Bad();
         $args = [$q];
     } elseif ($what === "reverse") $args = coords(4);

@@ -15,6 +15,7 @@ HEIC decoding uses [libheif](https://github.com/strukturag/libheif), with libde2
 - @mapbox/tiny-sdf 2.3.0: BSD-2-Clause
 - @mapbox/unitbezier 0.0.1: BSD-2-Clause
 - @mapbox/vector-tile 2.0.5: BSD-3-Clause
+- @mapbox/vector-tile 3.0.0: BSD-3-Clause
 - pbf 4.0.2: BSD-3-Clause
 - @mapbox/whoots-js 3.1.0: ISC
 - @maplibre/geojson-vt 6.3.3: ISC
@@ -330,7 +331,7 @@ Ported from Webkit
 http://svn.webkit.org/repository/webkit/trunk/Source/WebCore/platform/graphics/UnitBezier.h
 ````
 
-### @mapbox/vector-tile 2.0.5
+### @mapbox/vector-tile 2.0.5, 3.0.0
 
 ````text
 Copyright (c) 2024, Mapbox

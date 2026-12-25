@@ -24,6 +24,8 @@ function upstream(u: URL): unknown {
   return { query: { pages: ["Alley", "Cathedral", "Bridge"].map((title, i) => ({ title, extract: long(title), pageviews: { a: [3, 9000, 200][i] }, fullurl: `https://en.wikipedia.org/wiki/${title}` })) } };
 }
 
+const post = (path: string) => ({ method: "POST", body: new URLSearchParams(path.split("?")[1]) });
+
 const hasPhp = spawnSync("php", ["-r", "exit(extension_loaded('curl') ? 0 : 1);"]).status === 0;
 describe.skipIf(!hasPhp)("lookups in PHP", () => {
   let mock: Server;
@@ -76,9 +78,9 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
       "/api/other?lang=en",
     ]) {
       asked.length = 0;
-      const a = await handleApi(new Request(`http://x${path}`), env, fetch);
+      const a = await handleApi(new Request(`http://x${path.split("?")[0]}`, post(path)), env, fetch);
       const wanted = asked.splice(0).map((x) => [...x.url.searchParams].sort().join("&"));
-      const b = await fetch(base + path);
+      const b = await fetch(base + path.split("?")[0], post(path));
       expect({ status: b.status, body: await b.json() }, path).toEqual({ status: a.status, body: await a.json() });
       expect(asked.map((x) => [...x.url.searchParams].sort().join("&")), path).toEqual(wanted);
       for (const x of asked) expect(x.agent).toMatch(/^Trailbook\//);
@@ -86,10 +88,10 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
   });
   it("remembers answers and turns other websites away", async () => {
     asked.length = 0;
-    expect((await fetch(`${base}/api/reverse?lat=41.9&lon=12.5&lang=hu`)).status).toBe(200);
+    expect((await fetch(`${base}/api/reverse`, { method: "POST", body: new URLSearchParams(`lat=41.9&lon=12.5&lang=hu`) })).status).toBe(200);
     expect(asked).toHaveLength(0);
     // fetch may not set Sec-Fetch-Site itself, so ask with curl.
-    const r = spawnSync("curl", ["-s", "--noproxy", "*", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Sec-Fetch-Site: cross-site", `${base}/api/search?q=a&lang=en`]);
+    const r = spawnSync("curl", ["-s", "--noproxy", "*", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Sec-Fetch-Site: cross-site", "-d", "q=a&lang=en", `${base}/api/search`]);
     expect(r.stdout.toString()).toBe("403");
   });
   it("turns people away at once when the queue is full", async () => {
@@ -98,18 +100,18 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
     try {
       await new Promise((r) => holder.stdout.once("data", r));
       const start = Date.now();
-      expect((await fetch(`${base}/api/search?q=full&lang=en`)).status).toBe(429);
+      expect((await fetch(`${base}/api/search`, { method: "POST", body: new URLSearchParams(`q=full&lang=en`) })).status).toBe(429);
       expect(Date.now() - start).toBeLessThan(1000);
     } finally {
       const gone = new Promise((r) => holder.once("exit", r));
       holder.stdin.end();
       await gone;
     }
-    expect((await fetch(`${base}/api/search?q=full&lang=en`)).status).toBe(200);
+    expect((await fetch(`${base}/api/search`, { method: "POST", body: new URLSearchParams(`q=full&lang=en`) })).status).toBe(200);
   });
   it("limits one visitor without storing the address, and still gives remembered answers", async () => {
     const file = join(dir, "cache", "visitors");
-    const ask = (lat: number) => fetch(`${base}/api/highlights?lat=${lat}&lon=1&lang=en`).then((r) => r.status);
+    const ask = (lat: number) => fetch(`${base}/api/highlights`, { method: "POST", body: new URLSearchParams(`lat=${lat}&lon=1&lang=en`) }).then((r) => r.status);
     expect(await ask(10)).toBe(200);
     const text = readFileSync(file, "utf8");
     expect(text).not.toContain("127.0.0.1");
@@ -126,7 +128,7 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
     const at: number[] = [];
     const watch = () => at.push(Date.now());
     mock.on("request", watch);
-    await Promise.all(["x1", "x2", "x3"].map((q) => fetch(`${base}/api/search?q=${q}&lang=en`)));
+    await Promise.all(["x1", "x2", "x3"].map((q) => fetch(`${base}/api/search`, { method: "POST", body: new URLSearchParams(`q=${q}&lang=en`) })));
     mock.off("request", watch);
     expect(at).toHaveLength(3);
     for (const i of [1, 2]) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(1000);

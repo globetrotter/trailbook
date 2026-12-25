@@ -58,6 +58,11 @@ jobs:
           name: web
           path: dist/web
       - if: steps.ready.outputs.go
+        env:
+          OPERATOR: ${{ secrets.OPERATOR }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: node scripts/personalize.mjs
+      - if: steps.ready.outputs.go
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
       - if: steps.ready.outputs.go
         env:

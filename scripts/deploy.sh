@@ -2,6 +2,7 @@
 # Uploads dist/web to the web space over encrypted FTP.
 # Needs lftp, and FTP_SERVER, FTP_USERNAME, FTP_PASSWORD and SITE_URL in the environment.
 # Unless SITE_PUBLIC is "true", it uploads only while the site asks for a password.
+# A public site must have its legal pages, which scripts/personalize.mjs writes when OPERATOR is set.
 set -euo pipefail
 
 stop() { echo "::error::$1"; exit 1; }
@@ -31,6 +32,11 @@ ftp() {
     $1"
 }
 
+if [[ "${SITE_PUBLIC:-}" == "true" ]]; then
+  for page in impressum datenschutz; do
+    [[ -s "dist/web/$page.html" ]] || stop "A public site needs its legal pages. Nothing was uploaded. Add the secret OPERATOR."
+  done
+fi
 expect_locked / "Nothing was uploaded."
 
 listing=$(ftp "cls -1 -a --quiet .") || stop "The FTP login did not work. Nothing was uploaded."
@@ -52,4 +58,11 @@ ftp "
 " >/dev/null || stop "The upload stopped halfway. Run it again."
 
 for path in / /app.html "/api/search?q=Rome&lang=en"; do expect_locked "$path" "The files are uploaded, so act now."; done
+if [[ "${SITE_PUBLIC:-}" == "true" ]]; then
+  # 401 is fine too: the password may be taken off after this upload.
+  for path in / /impressum.html /datenschutz.html; do
+    code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "$site$path") || true
+    [[ "$code" == 200 || "$code" == 401 ]] || stop "The files are uploaded, but $path answers with status $code."
+  done
+fi
 echo "Uploaded."

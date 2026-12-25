@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleApi, makeGate, placeName, rank } from "../server/api";
 import { words } from "../src/i18n";
+import { imprintPage, privacyPage, readOperator } from "../scripts/legal.mjs";
 import { goodPlace, imageMeta, isHeif, moovMeta, parseOffset, videoMeta } from "../src/meta";
 import { type QuizSource, makeQuiz } from "../src/quiz";
 import { buildStops, clock, instant } from "../src/stops";
+import { nameFrom } from "../src/tileplace";
 import type { Photo } from "../src/types";
 
 const demo = (n: string) => new Uint8Array(readFileSync(`public/demo/${n}`));
@@ -97,7 +99,7 @@ describe("stops", () => {
 
 describe("lookups", () => {
   afterEach(() => vi.unstubAllGlobals());
-  const call = (path: string, geo?: any) => handleApi(new Request(`http://x${path}`), {}, geo);
+  const call = (path: string, geo?: any) => handleApi(new Request(`http://x${path.split("?")[0]}`, { method: "POST", body: new URLSearchParams(path.split("?")[1]) }), {}, geo);
   it("refuses bad input", async () => {
     for (const p of ["/api/reverse?lat=99&lon=1&lang=en", "/api/reverse?lat=1&lon=1&lang=fr", "/api/reverse?lon=1&lang=en", "/api/search?q=&lang=en"]) expect((await call(p)).status).toBe(400);
   });
@@ -141,7 +143,7 @@ describe("lookups", () => {
     expect(at[2] - at[1]).toBeGreaterThanOrEqual(28);
   });
   it("can be switched off", async () => {
-    expect((await handleApi(new Request("http://x/api/search?q=a&lang=en"), { LOOKUPS: "off" })).status).toBe(503);
+    expect((await handleApi(new Request("http://x/api/search", { method: "POST", body: new URLSearchParams("q=a&lang=en") }), { LOOKUPS: "off" })).status).toBe(503);
   });
 });
 
@@ -198,4 +200,32 @@ describe("quiz", () => {
 it("has every phrase, with the same blanks, in all three languages", () => {
   const blanks = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
   for (const [k, v] of Object.entries(words.en)) for (const l of ["de", "hu"] as const) expect(blanks(words[l][k as keyof typeof words.en]), `${l}.${k}`).toBe(blanks(v));
+});
+
+describe("names from the map tiles", () => {
+  const at = (kind: string, name: string, metres: number) => ({ kind, name, metres });
+  it("prefers the place whose usual size reaches the stop", () => {
+    expect(nameFrom([at("village", "Salmsach", 590), at("town", "Romanshorn", 1033)], [])).toBe("Romanshorn");
+    expect(nameFrom([at("city", "Rom", 1190), at("country", "Vatikan", 200)], [at("neighbourhood", "Trastevere", 711)])).toBe("Trastevere, Rom");
+    expect(nameFrom([at("city", "Neapel", 453)], [at("neighbourhood", "Pizzofalcone", 71), at("suburb", "San Ferdinando", 212)])).toBe("San Ferdinando, Neapel");
+  });
+  it("gives no name far from everything", () => {
+    expect(nameFrom([at("village", "Stechelberg", 7510)], [])).toBe("");
+  });
+});
+
+describe("legal pages", () => {
+  const fonts = { title: "/a.woff2", text: "/b.woff2" };
+  it("read the operator's details and escape them", () => {
+    const o = readOperator("Erika Muster & Co\nMusterweg 1\r\n12345 Musterstadt\n\nerika@example.org\n");
+    expect(o).toMatchObject({ name: "Erika Muster & Co", address: ["Musterweg 1", "12345 Musterstadt"], email: "erika@example.org", phone: undefined });
+    for (const page of [imprintPage(o, fonts), privacyPage(o, fonts)]) {
+      expect(page).toContain("Erika Muster &#38; Co<br>Musterweg 1<br>12345 Musterstadt");
+      expect(page).not.toContain("undefined");
+    }
+  });
+  it("refuse incomplete details", () => {
+    expect(() => readOperator("Erika Muster\nerika@example.org")).toThrow();
+    expect(readOperator("Erika Muster\nMusterweg 1\n12345 Musterstadt\nerika@example.org\n+49 30 123456").phone).toBe("+49 30 123456");
+  });
 });
