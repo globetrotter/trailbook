@@ -245,6 +245,7 @@ You are probably reading this because someone asked you to make an album from th
 
 - Ask which folder or photos to use, if you weren't told. One album is one trip.
 - Tell the owner: the approximate position of every stop is sent to look up its name and nearby sights (OpenStreetMap's Nominatim and Wikipedia), and the map comes from OpenFreeMap. The photos are not sent.
+- A finished album is counted at Trailbook's website as an anonymous total: only that an agent made one, and in which formats. With the command line below, --no-count switches that off. Do that if the owner prefers it.
 - If you run on another computer than the one with the photos, using them means copying them there. Ask first.
 - The finished file contains the photos and where they were taken, which can include the owner's home. Give it to the owner. Don't publish or send it to anyone unless they ask you to.
 

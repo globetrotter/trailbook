@@ -100,17 +100,19 @@ describe.skipIf(!hasPhp)("lookups in PHP", () => {
   it("adds up albums and exports, and nothing else", async () => {
     const count = (body: string) => fetch(`${base}/api/count`, { method: "POST", body: new URLSearchParams(body) }).then((r) => r.status);
     const file = join(dir, "counts", "counts.json");
-    for (const bad of ["", "event=other", "event=export&format=exe&album=new", "event=export&format=pdf", "event[]=created", "event=export&format[]=pdf&album[]=new"]) expect(await count(bad), bad).toBe(400);
+    for (const bad of ["", "event=other", "event=export&format=exe&album=new", "event=export&format=pdf", "event[]=created", "event=created&by=robot", "event=created&by[]=agent", "event=script", "event=script&formats=html,exe", "event=script&formats[]=html", "event=export&format[]=pdf&album[]=new"]) expect(await count(bad), bad).toBe(400);
     expect(existsSync(file)).toBe(false);
-    const good = ["event=created", "event=created", "event=created", "event=export&format=html&album=new", "event=export&format=pdf&album=again", "event=export&format=html&album=earlier"];
+    const good = ["event=created", "event=created&by=person", "event=created", "event=created&by=agent", "event=export&format=html&album=new&by=agent", "event=script&formats=html,pdf,html", "event=export&format=html&album=new", "event=export&format=pdf&album=again", "event=export&format=html&album=earlier"];
     expect(await Promise.all(good.map(count))).toEqual(good.map(() => 200));
     const text = readFileSync(file, "utf8");
-    expect(JSON.parse(text)).toEqual({ [new Date().toISOString().slice(0, 7)]: { created: 3, html: 2, finished: 1, pdf: 1, later: 1 } });
+    expect(JSON.parse(text)).toEqual({ [new Date().toISOString().slice(0, 7)]: { created: 3, html: 2, finished: 1, pdf: 1, later: 1, agent_created: 1, agent_html: 1, agent_finished: 1, script: 1, script_html: 1, script_pdf: 1 } });
     expect(readFileSync(join(dir, "counts", ".htaccess"), "utf8")).toContain("denied");
     const page = spawnSync("php", [join(dir, "..", "numbers", "index.php")]).stdout.toString();
-    expect(page).toContain("<dt>Albums created</dt><dd>3</dd>");
-    expect(page).toContain("<dt>Not exported</dt><dd>1 to 2</dd>");
-    expect(page).toContain("<dt>Files exported</dt><dd>3</dd>");
+    const row = (name: string) => [...page.matchAll(new RegExp(`<tr><th scope="row">${name}</th>(.*)</tr>`, "g"))].map((m) => [...m[1].matchAll(/<td>(.*?)<\/td>/g)].map((c) => c[1]));
+    expect(row("Albums created")).toEqual([["3", "1", "1"]]);
+    expect(row("Not exported")).toEqual([["1 to 2", "0", "–"]]);
+    expect(row("Files exported")).toEqual([["3", "1", "2"]]);
+    expect(row("HTML album")).toEqual([["2", "1", "1"]]);
     // A damaged file is left for a person to look at, not started again from zero.
     writeFileSync(file, "{");
     expect(await count("event=created")).toBe(502);

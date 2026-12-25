@@ -89,11 +89,19 @@ function countVisitor(): void
 function counted(): array
 {
     $event = $_POST["event"] ?? "";
-    if ($event === "created") return ["created"];
+    // scripts/album.mjs, on somebody's own computer, reports once per run what it wrote.
+    if ($event === "script") {
+        $formats = is_string($_POST["formats"] ?? null) ? array_unique(explode(",", $_POST["formats"])) : [];
+        if (!$formats || array_diff($formats, FORMATS)) throw new Bad();
+        return ["script", ...array_map(fn($f) => "script_$f", array_values($formats))];
+    }
+    // People have the plain names, which are older than the distinction.
+    $by = ["person" => "", "agent" => "agent_"][is_string($_POST["by"] ?? "person") ? $_POST["by"] ?? "person" : ""] ?? throw new Bad();
+    if ($event === "created") return ["{$by}created"];
     $format = $_POST["format"] ?? "";
     $album = $_POST["album"] ?? "";
     if ($event !== "export" || !in_array($format, FORMATS, true) || !in_array($album, ["new", "earlier", "again"], true)) throw new Bad();
-    return [$format, ...["new" => ["finished"], "earlier" => ["later"], "again" => []][$album]];
+    return ["$by$format", ...["new" => ["{$by}finished"], "earlier" => ["{$by}later"], "again" => []][$album]];
 }
 
 /**
