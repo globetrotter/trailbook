@@ -101,7 +101,7 @@ async function home() {
   document.title = "Trailbook";
   onFiles = (files) => openAlbum(newAlbum(), files);
   const albums = await listAlbums().catch(() => [] as Album[]);
-  const demo = h("button", { type: "button", class: "button second", onclick: async () => {
+  const demo = h("button", { type: "button", class: "reopen demo", onclick: async () => {
     demo.disabled = true;
     try {
       const files = await demoFiles();
@@ -131,9 +131,9 @@ async function home() {
         h("div", { class: "hero-text" },
           h("h1", {}, t("tagline")),
           h("p", {}, t("intro")),
-          h("div", { class: "actions" }, filePicker("photos", t("choose"), "main", (f) => onFiles(f)), demo),
+          h("div", { class: "actions" }, filePicker("photos", t("choose"), "main", (f) => onFiles(f)), h("a", { class: "button second", href: `/example/${lang}.html` }, t("example"))),
           h("p", { class: "hint" }, t(touch ? "strip" : "drop")),
-          reopen,
+          h("div", { class: "start-links" }, demo, reopen),
           opened,
         ),
         h("div", { class: "hero-art", "aria-hidden": "true" }, ...["positano.jpg", "colosseum.jpg", "trastevere.jpg"].map((f) => h("img", { src: `/demo/${f}`, alt: "" }))),

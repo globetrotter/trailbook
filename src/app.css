@@ -1,6 +1,7 @@
 .sr { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .wordmark { font: 400 1.5rem/1 var(--title); border: 0; background: none; padding: 8px 0; color: inherit; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 0; font-weight: 800; cursor: pointer; text-align: center; }
+a.button { text-decoration: none; }
 .button.main { background: var(--saffron); color: var(--ink); }
 @media (hover: hover) { .button.main:hover { background: #ffd05c; } }
 .button.second { background: var(--ink); color: #fff; }
@@ -8,6 +9,8 @@
 .button:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 3px; }
 .reopen { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .reopen:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 3px; }
+button.reopen { padding: 0; border: 0; background: none; color: inherit; text-align: start; }
+.start-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .opened { font-weight: 700; }
 .hint { font-size: 0.9375rem; }
 /* Safari paints its own light box behind the white text unless told not to. */
