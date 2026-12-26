@@ -139,10 +139,13 @@ async function home() {
         h("div", { class: "hero-art", "aria-hidden": "true" }, ...["positano.jpg", "colosseum.jpg", "trastevere.jpg"].map((f) => h("img", { src: `/demo/${f}`, alt: "" }))),
       ),
       albums.length > 0 && h("section", { class: "shelf" }, h("h2", {}, t("yourAlbums")), h("div", { class: "books" }, ...albums.map(book))),
+      h("section", { class: "uses" }, h("h2", {}, t("usesTitle")), h("ul", {}, ...USES.map(([title, text, f]) => h("li", {}, h("img", { src: `/demo/${f}`, alt: "", loading: "lazy" }), h("h3", {}, t(title)), h("p", {}, t(text)))))),
       h("p", { class: "privacy" }, t("privacy"), counting && ` ${t("counted")}`),
     ),
   );
 }
+// The same uses as on the how-to page, with pictures from the demo trip.
+const USES = [["use1", "use1Text", "gelato.png"], ["use2", "use2Text", "pompeii.jpg"], ["use3", "use3Text", "fresco.webp"], ["use4", "use4Text", "fountain.jpg"]] as const;
 function book(a: Album) {
   const cover = a.stops.flatMap((s) => s.photoIds)[0] ?? a.photos[0]?.id;
   const img = h("img", { alt: "" });
