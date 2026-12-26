@@ -11,6 +11,7 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "demo-files": "node scripts/make-demo.mjs",
+    "example-files": "node scripts/make-example.mjs",
     "build:web": "npm run build && node scripts/build-web.mjs"
   },
   "keywords": [],

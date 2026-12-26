@@ -88,7 +88,7 @@ A copy on a web space adds up anonymous monthly totals: albums created, and file
 - `server/api.ts` holds the three lookups: `/api/reverse`, `/api/search` and `/api/highlights`. `server/local.ts` serves them together with the app. `web/api/index.php` is the same in PHP, and a test compares the two.
 - `src/agent.ts` is what AI agents can do on the page, and `scripts/album.mjs` uses it from the command line.
 - `scripts/help.mjs` holds the how-to and FAQ pages and `llms.txt`.
-- `scripts/make-demo.mjs` draws the demo trip in `public/demo`.
+- `scripts/make-demo.mjs` draws the demo trip in `public/demo`, and `scripts/make-example.mjs` makes the finished albums in `public/example` from it.
 
 ## Before opening it to other people
 

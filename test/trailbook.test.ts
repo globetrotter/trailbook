@@ -14,6 +14,20 @@ import type { Photo } from "../src/types";
 const demo = (n: string) => new Uint8Array(readFileSync(`public/demo/${n}`));
 const photo = (id: string, lat: number | undefined, lon: number | undefined, t: number, more: Partial<Photo> = {}): Photo => ({ id, kind: "image", name: id, size: 1, w: 4, h: 3, lat, lon, t: t * 60000, off: 0, ...more });
 
+describe("the finished albums on the start page", () => {
+  it.each(["en", "de", "hu"] as const)("are complete in %s and carry no script of their own", (l) => {
+    const page = readFileSync(`public/example/${l}.html`, "utf8");
+    expect(page).toContain(`<html lang="${l}">`);
+    expect([...page.matchAll(/<script(?![^>]*type=)([^>]*)>/g)].map((m) => m[1])).toEqual([' src="/example/start.js"', ' src="/export/viewer.js"']);
+    const { story, home } = JSON.parse(/id="story">(.*?)<\/script>/s.exec(page)![1]);
+    expect(home).toBe("https://trailbook.tothgati.de/");
+    for (const s of story.stops) {
+      expect(s.note).not.toBe("");
+      for (const p of s.photos) expect(page).toContain(`id="p-${p.id}"`);
+    }
+  });
+});
+
 describe("metadata", () => {
   it.each([
     ["trastevere.jpg", 41.8896, 12.4695, "2026-05-09T18:42"],
