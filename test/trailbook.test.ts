@@ -258,6 +258,13 @@ describe("how-to pages", () => {
       expect(HELP[l]).toBe(`/${PAGES[l]}`);
     }
   });
+  it("name the same uses as the start page", () => {
+    for (const l of langs) {
+      const w = words[l];
+      expect([[w.use1, w.use1Text], [w.use2, w.use2Text], [w.use3, w.use3Text], [w.use4, w.use4Text]], l).toEqual(texts[l].uses);
+      expect(w.usesTitle).toBe(texts[l].usesTitle);
+    }
+  });
   it("carry their questions as structured data", () => {
     for (const l of langs) {
       const page = helpPage(l, { title: "/a", titleExt: "/b", text: "/c", textExt: "/d" });
